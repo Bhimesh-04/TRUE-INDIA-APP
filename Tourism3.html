@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True India - Smart Tourism & Safety Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'india-blue': '#1e40af',
+                        'india-saffron': '#ff9933',
+                        'india-green': '#138808'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e40af 0%, #ff9933 50%, #138808 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .pulse-sos {
+            animation: pulse-sos 2s infinite;
+        }
+        
+        @keyframes pulse-sos {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Landing Page -->
+    <div id="landingPage" class="min-h-screen gradient-bg flex items-center justify-center">
+        <div class="text-center text-white px-4">
+            <div class="mb-8">
+                <h1 class="text-6xl md:text-8xl font-bold mb-4">True India</h1>
+                <p class="text-xl md:text-2xl mb-8 opacity-90">Smart Tourism & Safety Platform</p>
+                <div class="flex items-center justify-center space-x-4 mb-8">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-3xl">🇮🇳</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-lg font-semibold">Powered by Blockchain & AI</p>
+                        <p class="text-sm opacity-80">Secure • Smart • Connected</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                <button onclick="showUserLogin()" class="glass-card p-8 rounded-2xl hover:bg-white/20 transition-all">
+                    <div class="text-4xl mb-4">👤</div>
+                    <h3 class="text-xl font-bold mb-2">User Portal</h3>
+                    <p class="text-sm opacity-80">Explore India Safely</p>
+                </button>
+                
+                <button onclick="showPoliceLogin()" class="glass-card p-8 rounded-2xl hover:bg-white/20 transition-all">
+                    <div class="text-4xl mb-4">👮</div>
+                    <h3 class="text-xl font-bold mb-2">Police Dashboard</h3>
+                    <p class="text-sm opacity-80">Monitor & Protect</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Login Modal -->
+    <div id="userLoginModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 slide-in">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">User Login</h2>
+                <p class="text-gray-600">Secure Blockchain Authentication</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Authentication Method</label>
+                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                        <option>Aadhaar Card</option>
+                        <option>Passport</option>
+                        <option>Blockchain ID</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ID Number</label>
+                    <input type="text" placeholder="Enter your ID number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">OTP Verification</label>
+                    <input type="text" placeholder="Enter OTP" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="terms" class="rounded">
+                    <label for="terms" class="text-sm text-gray-600">I agree to Terms & Conditions</label>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeModal('userLoginModal')" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button onclick="showUserDashboard()" class="flex-1 px-4 py-3 bg-india-blue text-white rounded-lg hover:bg-blue-700">
+                    Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Police Login Modal -->
+    <div id="policeLoginModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 slide-in">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Police Login</h2>
+                <p class="text-gray-600">Secure Officer Authentication</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Police ID</label>
+                    <input type="text" placeholder="Enter Police ID" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" placeholder="Enter Password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Station Code</label>
+                    <input type="text" placeholder="Enter Station Code" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeModal('policeLoginModal')" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button onclick="showPoliceDashboard()" class="flex-1 px-4 py-3 bg-india-blue text-white rounded-lg hover:bg-blue-700">
+                    Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="bg-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <h1 class="text-2xl font-bold text-india-blue">True India</h1>
+                        <span class="text-sm text-gray-500">User Portal</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="p-2 text-gray-600 hover:text-india-blue">
+                                <span class="text-xl">🔔</span>
+                                <div class="notification-badge">3</div>
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23e5e7eb'/><circle cx='16' cy='12' r='5' fill='%236b7280'/><path d='M4 26c0-6 5-10 12-10s12 4 12 10' fill='%236b7280'/></svg>" alt="Profile" class="w-8 h-8 rounded-full">
+                            <span class="text-sm font-medium">John Doe</span>
+                        </div>
+                        <button onclick="logout()" class="text-sm text-red-600 hover:text-red-800">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Map Section -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🗺️ Live Safety Map</h3>
+                        <div class="bg-gray-100 rounded-xl h-64 flex items-center justify-center relative">
+                            <div class="text-center">
+                                <span class="text-4xl mb-2 block">🗺️</span>
+                                <p class="text-gray-600">Interactive Map View</p>
+                            </div>
+                            <!-- Map Markers -->
+                            <div class="absolute top-4 left-4 bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                🟢 Safe Zone
+                            </div>
+                            <div class="absolute bottom-4 right-4 bg-red-500 text-white px-2 py-1 rounded-full text-xs">
+                                🔴 Hazard Zone
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weather & Recommendations -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">🌤️ Weather Alert</h3>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-2xl font-bold text-india-blue">28°C</p>
+                                    <p class="text-sm text-gray-600">Partly Cloudy</p>
+                                    <p class="text-xs text-green-600 mt-2">✅ Safe for travel</p>
+                                </div>
+                                <div class="text-4xl">⛅</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">📍 Recommended Places</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-lg">🏛️</span>
+                                    <span class="text-sm">Red Fort - 2.3 km</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-lg">🕌</span>
+                                    <span class="text-sm">India Gate - 3.1 km</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-lg">🏰</span>
+                                    <span class="text-sm">Qutub Minar - 5.2 km</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-xl shadow-lg p-4 text-center card-hover">
+                            <div class="text-2xl mb-2">🏨</div>
+                            <p class="text-sm font-medium">Hotels</p>
+                            <p class="text-xs text-gray-500">15 nearby</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-4 text-center card-hover">
+                            <div class="text-2xl mb-2">🍽️</div>
+                            <p class="text-sm font-medium">Restaurants</p>
+                            <p class="text-xs text-gray-500">23 nearby</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-4 text-center card-hover">
+                            <div class="text-2xl mb-2">🏥</div>
+                            <p class="text-sm font-medium">Hospitals</p>
+                            <p class="text-xs text-gray-500">8 nearby</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-4 text-center card-hover">
+                            <div class="text-2xl mb-2">🏧</div>
+                            <p class="text-sm font-medium">ATMs</p>
+                            <p class="text-xs text-gray-500">12 nearby</p>
+                        </div>
+                    </div>
+
+                    <!-- Transport Integration -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🚗 Transportation</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="border border-gray-200 rounded-xl p-4 text-center hover:border-india-blue cursor-pointer">
+                                <div class="text-2xl mb-2">🚕</div>
+                                <p class="font-medium">Ola</p>
+                                <p class="text-xs text-green-600">2 min away</p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-4 text-center hover:border-india-blue cursor-pointer">
+                                <div class="text-2xl mb-2">🚙</div>
+                                <p class="font-medium">Uber</p>
+                                <p class="text-xs text-green-600">3 min away</p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-4 text-center hover:border-india-blue cursor-pointer">
+                                <div class="text-2xl mb-2">🏍️</div>
+                                <p class="font-medium">Rapido</p>
+                                <p class="text-xs text-green-600">1 min away</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Booking -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🎫 Book Tickets</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button class="border-2 border-india-blue text-india-blue rounded-xl p-4 hover:bg-india-blue hover:text-white transition-all">
+                                <div class="text-2xl mb-2">🚂</div>
+                                <p class="font-medium">Train</p>
+                            </button>
+                            <button class="border-2 border-india-saffron text-india-saffron rounded-xl p-4 hover:bg-india-saffron hover:text-white transition-all">
+                                <div class="text-2xl mb-2">🚌</div>
+                                <p class="font-medium">Bus</p>
+                            </button>
+                            <button class="border-2 border-india-green text-india-green rounded-xl p-4 hover:bg-india-green hover:text-white transition-all">
+                                <div class="text-2xl mb-2">✈️</div>
+                                <p class="font-medium">Flight</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- SOS Button -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+                        <button class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-6 px-4 rounded-2xl pulse-sos">
+                            <div class="text-3xl mb-2">🆘</div>
+                            <p class="text-lg">EMERGENCY SOS</p>
+                            <p class="text-xs opacity-80">Tap for immediate help</p>
+                        </button>
+                    </div>
+
+                    <!-- IoT Watch Status -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">⌚ Smart Watch</h3>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-green-600 font-medium">✅ Connected</p>
+                                <p class="text-xs text-gray-500">Battery: 78%</p>
+                                <p class="text-xs text-gray-500">Heart Rate: 72 BPM</p>
+                            </div>
+                            <div class="text-2xl">⌚</div>
+                        </div>
+                    </div>
+
+                    <!-- Nearby Tourists -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">👥 Nearby Tourists</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs">A</div>
+                                <div>
+                                    <p class="text-sm font-medium">Alice</p>
+                                    <p class="text-xs text-gray-500">200m away</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs">B</div>
+                                <div>
+                                    <p class="text-sm font-medium">Bob</p>
+                                    <p class="text-xs text-gray-500">350m away</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs">C</div>
+                                <div>
+                                    <p class="text-sm font-medium">Carol</p>
+                                    <p class="text-xs text-gray-500">500m away</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Feed -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">📱 Social Feed</h3>
+                        <div class="space-y-4">
+                            <div class="border-b border-gray-100 pb-3">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-6 h-6 bg-blue-500 rounded-full"></div>
+                                    <span class="text-sm font-medium">Sarah</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Amazing view at India Gate! 📸</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span>❤️ 12</span>
+                                    <span>💬 3</span>
+                                    <span>2h ago</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-100 pb-3">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-6 h-6 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm font-medium">Mike</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Best street food in Chandni Chowk! 🍛</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span>❤️ 8</span>
+                                    <span>💬 5</span>
+                                    <span>4h ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chatbot Widget -->
+        <div class="chat-widget">
+            <button onclick="toggleChat()" class="w-16 h-16 bg-india-blue hover:bg-blue-700 text-white rounded-full shadow-2xl flex items-center justify-center">
+                <span class="text-2xl">🤖</span>
+            </button>
+            <div id="chatWindow" class="hidden absolute bottom-20 right-0 w-80 h-96 bg-white rounded-2xl shadow-2xl">
+                <div class="p-4 bg-india-blue text-white rounded-t-2xl">
+                    <h3 class="font-semibold">AI Travel Assistant</h3>
+                </div>
+                <div class="p-4 h-64 overflow-y-auto">
+                    <div class="bg-gray-100 p-3 rounded-lg mb-3">
+                        <p class="text-sm">Hi! I can help you plan routes, find attractions, and answer travel questions. How can I assist you today?</p>
+                    </div>
+                </div>
+                <div class="p-4 border-t">
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Ask me anything..." class="flex-1 px-3 py-2 border rounded-lg text-sm">
+                        <button class="px-4 py-2 bg-india-blue text-white rounded-lg">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Police Dashboard -->
+    <div id="policeDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="bg-india-blue text-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <h1 class="text-2xl font-bold">True India Police</h1>
+                        <span class="text-sm opacity-80">Command Center</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button class="p-2 text-white hover:text-yellow-300">
+                                <span class="text-xl">🚨</span>
+                                <div class="notification-badge">2</div>
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm font-medium">Officer Kumar</span>
+                            <span class="text-xs opacity-80">Station: CP-001</span>
+                        </div>
+                        <button onclick="logout()" class="text-sm text-red-300 hover:text-red-100">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Search Tourist -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🔍 Search Tourist</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <select class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                                <option>Blockchain ID</option>
+                                <option>Aadhaar Number</option>
+                                <option>Passport Number</option>
+                            </select>
+                            <input type="text" placeholder="Enter ID/Number" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                            <button class="bg-india-blue text-white px-6 py-3 rounded-lg hover:bg-blue-700">Search</button>
+                        </div>
+                        
+                        <!-- Tourist Profile Result -->
+                        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23e5e7eb'/><circle cx='32' cy='24' r='10' fill='%236b7280'/><path d='M8 52c0-12 10-20 24-20s24 8 24 20' fill='%236b7280'/></svg>" alt="Tourist" class="w-16 h-16 rounded-full">
+                                <div>
+                                    <h4 class="text-lg font-bold text-gray-800">John Doe</h4>
+                                    <p class="text-sm text-gray-600">Blockchain ID: 0x1a2b3c...</p>
+                                    <p class="text-sm text-green-600">✅ Verified Tourist</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h5 class="font-semibold text-gray-800 mb-2">Current Location</h5>
+                                    <p class="text-sm text-gray-600">📍 Connaught Place, New Delhi</p>
+                                    <p class="text-xs text-gray-500">Last updated: 2 min ago</p>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-gray-800 mb-2">Recent Visits</h5>
+                                    <div class="text-sm text-gray-600 space-y-1">
+                                        <p>🏛️ Red Fort - 2h ago</p>
+                                        <p>🕌 Jama Masjid - 4h ago</p>
+                                        <p>🏨 Hotel Taj - 6h ago</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SOS Alerts -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🚨 Active SOS Alerts</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-r-xl">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-bold text-red-800">Emergency Alert #001</h4>
+                                    <span class="text-xs text-red-600 bg-red-200 px-2 py-1 rounded-full">HIGH PRIORITY</span>
+                                </div>
+                                <p class="text-sm text-red-700 mb-2">Tourist: Sarah Johnson | Location: Karol Bagh</p>
+                                <p class="text-xs text-red-600 mb-3">Sent to 5 stations | 2 accepted | 3 pending</p>
+                                <div class="flex gap-2">
+                                    <button class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700">Accept</button>
+                                    <button class="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700">View Details</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border-l-4 border-yellow-500 bg-yellow-50 p-4 rounded-r-xl">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-bold text-yellow-800">Alert #002</h4>
+                                    <span class="text-xs text-yellow-600 bg-yellow-200 px-2 py-1 rounded-full">MEDIUM</span>
+                                </div>
+                                <p class="text-sm text-yellow-700 mb-2">Tourist: Mike Chen | Location: Chandni Chowk</p>
+                                <p class="text-xs text-yellow-600 mb-3">Sent to 4 stations | 1 accepted | 3 pending</p>
+                                <div class="flex gap-2">
+                                    <button class="bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-700">Accept</button>
+                                    <button class="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700">View Details</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- E-FIR Registration -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📋 Register E-FIR</h3>
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Complainant Name</label>
+                                    <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Incident Type</label>
+                                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                                        <option>Theft</option>
+                                        <option>Harassment</option>
+                                        <option>Fraud</option>
+                                        <option>Lost Property</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Incident Description</label>
+                                <textarea rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue" placeholder="Describe the incident in detail..."></textarea>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label>
+                                    <input type="datetime-local" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                    <input type="text" placeholder="Incident location" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-india-blue">
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button type="submit" class="bg-india-blue text-white px-6 py-3 rounded-lg hover:bg-blue-700">Register FIR</button>
+                                <button type="button" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700">Save Draft</button>
+                                <button type="button" class="border border-india-blue text-india-blue px-6 py-3 rounded-lg hover:bg-india-blue hover:text-white">Download FIR</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Station Status -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">🏢 Station Status</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Officers on Duty</span>
+                                <span class="text-sm font-bold text-green-600">12/15</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Active Cases</span>
+                                <span class="text-sm font-bold text-yellow-600">8</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Pending Alerts</span>
+                                <span class="text-sm font-bold text-red-600">3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Today's Stats</h3>
+                        <div class="space-y-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-india-blue">24</div>
+                                <div class="text-xs text-gray-500">SOS Alerts</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-600">18</div>
+                                <div class="text-xs text-gray-500">Resolved Cases</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-yellow-600">156</div>
+                                <div class="text-xs text-gray-500">Active Tourists</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">📝 Recent Activities</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-start space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <div>
+                                    <p class="font-medium">Case #123 resolved</p>
+                                    <p class="text-xs text-gray-500">2 min ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-red-500">🚨</span>
+                                <div>
+                                    <p class="font-medium">New SOS alert received</p>
+                                    <p class="text-xs text-gray-500">5 min ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-blue-500">📋</span>
+                                <div>
+                                    <p class="font-medium">FIR #456 registered</p>
+                                    <p class="text-xs text-gray-500">12 min ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Functions
+        function showUserLogin() {
+            document.getElementById('userLoginModal').classList.remove('hidden');
+        }
+
+        function showPoliceLogin() {
+            document.getElementById('policeLoginModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showUserDashboard() {
+            closeModal('userLoginModal');
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.remove('hidden');
+        }
+
+        function showPoliceDashboard() {
+            closeModal('policeLoginModal');
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('policeDashboard').classList.remove('hidden');
+        }
+
+        function logout() {
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('policeDashboard').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
+        }
+
+        // Chat Functions
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('hidden');
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            const modals = ['userLoginModal', 'policeLoginModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    closeModal(modalId);
+                }
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Update notification badges randomly
+            const badges = document.querySelectorAll('.notification-badge');
+            badges.forEach(badge => {
+                const currentCount = parseInt(badge.textContent);
+                if (Math.random() < 0.1) { // 10% chance to update
+                    badge.textContent = Math.max(0, currentCount + (Math.random() < 0.5 ? -1 : 1));
+                }
+            });
+        }, 5000);
+
+        // Add smooth animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card-hover');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fed6c0f4e98ae4',t:'MTc1ODAwOTcxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

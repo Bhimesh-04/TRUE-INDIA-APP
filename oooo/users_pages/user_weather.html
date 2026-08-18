@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather - True India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'india-blue': '#1e40af',
+                        'india-saffron': '#ff9933',
+                        'india-green': '#138808'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .weather-card {
+            transition: all 0.3s ease;
+        }
+        
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .sunny-gradient {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);
+        }
+        
+        .rainy-gradient {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6, #1d4ed8);
+        }
+        
+        .cloudy-gradient {
+            background: linear-gradient(135deg, #9ca3af, #6b7280, #4b5563);
+        }
+        
+        .stormy-gradient {
+            background: linear-gradient(135deg, #6b7280, #374151, #1f2937);
+        }
+        
+        .clear-gradient {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6, #2563eb);
+        }
+        
+        .weather-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .rain-animation {
+            animation: rain 1s linear infinite;
+        }
+        
+        @keyframes rain {
+            0% { transform: translateY(-100px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100px); opacity: 0; }
+        }
+        
+        .sun-rays {
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cloud-move {
+            animation: cloudMove 15s ease-in-out infinite;
+        }
+        
+        @keyframes cloudMove {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(20px); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .temperature-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b, #ef4444);
+        }
+        
+        .humidity-circle {
+            background: conic-gradient(from 0deg, #3b82f6 0deg, #3b82f6 var(--humidity-angle), #e5e7eb var(--humidity-angle));
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-blue-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='/oooo/userdashboard.html'" class="text-india-blue hover:text-india-saffron transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl weather-icon">🌤️</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-india-blue">Weather Center</h1>
+                            <span class="text-sm text-gray-500">Real-time & Forecast</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-india-blue focus:outline-none">
+                        <option>📍 New Delhi</option>
+                        <option>🏙️ Mumbai</option>
+                        <option>🌊 Chennai</option>
+                        <option>🏛️ Kolkata</option>
+                        <option>🌸 Bangalore</option>
+                    </select>
+                    <button id="tempToggle" class="bg-india-blue text-white px-3 py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                        °C / °F
+                    </button>
+                    <button onclick="refreshWeather()" class="bg-green-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-600 transition-all">
+                        🔄 Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Current Weather Hero Section -->
+        <div class="sunny-gradient text-white rounded-3xl p-8 mb-8 slide-in relative overflow-hidden">
+            <div class="absolute top-4 right-4 text-6xl weather-icon sun-rays">☀️</div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-4xl font-bold mb-2">Current Weather</h2>
+                        <p class="text-xl opacity-90">New Delhi, India</p>
+                        <p class="text-sm opacity-75">Updated 5 minutes ago</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-7xl font-bold mb-2">28°C</div>
+                        <div class="text-xl">Feels like 32°C</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white/20 rounded-2xl p-4 text-center">
+                        <div class="text-2xl mb-2">💧</div>
+                        <div class="text-sm opacity-80">Humidity</div>
+                        <div class="text-lg font-bold">65%</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4 text-center">
+                        <div class="text-2xl mb-2">💨</div>
+                        <div class="text-sm opacity-80">Wind Speed</div>
+                        <div class="text-lg font-bold">12 km/h</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4 text-center">
+                        <div class="text-2xl mb-2">👁️</div>
+                        <div class="text-sm opacity-80">Visibility</div>
+                        <div class="text-lg font-bold">10 km</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4 text-center">
+                        <div class="text-2xl mb-2">☀️</div>
+                        <div class="text-sm opacity-80">UV Index</div>
+                        <div class="text-lg font-bold">7 High</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Alerts -->
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg mb-8 slide-in">
+            <div class="flex items-center space-x-3">
+                <div class="text-2xl">⚠️</div>
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-800">Heat Wave Warning</h3>
+                    <p class="text-yellow-700">High temperatures expected. Stay hydrated and avoid outdoor activities during peak hours (11 AM - 4 PM).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hourly Forecast -->
+        <div class="bg-white rounded-3xl shadow-lg p-6 mb-8 slide-in">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">24-Hour Forecast</h3>
+            <div class="flex space-x-4 overflow-x-auto pb-4">
+                <div class="flex-shrink-0 text-center p-4 bg-blue-50 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">Now</div>
+                    <div class="text-3xl mb-2 weather-icon">☀️</div>
+                    <div class="text-lg font-bold">28°</div>
+                    <div class="text-xs text-gray-500">0% rain</div>
+                </div>
+                <div class="flex-shrink-0 text-center p-4 bg-blue-50 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">2 PM</div>
+                    <div class="text-3xl mb-2 weather-icon">☀️</div>
+                    <div class="text-lg font-bold">31°</div>
+                    <div class="text-xs text-gray-500">0% rain</div>
+                </div>
+                <div class="flex-shrink-0 text-center p-4 bg-gray-50 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">4 PM</div>
+                    <div class="text-3xl mb-2 weather-icon cloud-move">⛅</div>
+                    <div class="text-lg font-bold">29°</div>
+                    <div class="text-xs text-gray-500">10% rain</div>
+                </div>
+                <div class="flex-shrink-0 text-center p-4 bg-blue-100 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">6 PM</div>
+                    <div class="text-3xl mb-2 weather-icon">🌧️</div>
+                    <div class="text-lg font-bold">26°</div>
+                    <div class="text-xs text-gray-500">70% rain</div>
+                </div>
+                <div class="flex-shrink-0 text-center p-4 bg-gray-100 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">8 PM</div>
+                    <div class="text-3xl mb-2 weather-icon">🌙</div>
+                    <div class="text-lg font-bold">24°</div>
+                    <div class="text-xs text-gray-500">20% rain</div>
+                </div>
+                <div class="flex-shrink-0 text-center p-4 bg-gray-100 rounded-2xl weather-card">
+                    <div class="text-sm text-gray-600 mb-2">10 PM</div>
+                    <div class="text-3xl mb-2 weather-icon">🌙</div>
+                    <div class="text-lg font-bold">22°</div>
+                    <div class="text-xs text-gray-500">5% rain</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7-Day Forecast -->
+        <div class="bg-white rounded-3xl shadow-lg p-6 mb-8 slide-in">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">7-Day Forecast</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon">☀️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Today</div>
+                            <div class="text-sm text-gray-600">Sunny, Hot</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">0% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">34° / 22°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-blue-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon">🌧️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Tomorrow</div>
+                            <div class="text-sm text-gray-600">Rainy, Cooler</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">80% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">27° / 19°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon cloud-move">⛅</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Wednesday</div>
+                            <div class="text-sm text-gray-600">Partly Cloudy</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">20% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">30° / 21°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon">☀️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Thursday</div>
+                            <div class="text-sm text-gray-600">Sunny</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">5% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">32° / 23°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon cloud-move">☁️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Friday</div>
+                            <div class="text-sm text-gray-600">Cloudy</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">15% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">28° / 20°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-blue-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon">🌦️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Saturday</div>
+                            <div class="text-sm text-gray-600">Light Rain</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">60% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">26° / 18°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-2xl weather-card">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl weather-icon">🌤️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Sunday</div>
+                            <div class="text-sm text-gray-600">Partly Sunny</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">10% rain</div>
+                        <div class="text-right">
+                            <div class="font-bold text-gray-800">29° / 21°</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Past 7 Days Weather -->
+        <div class="bg-white rounded-3xl shadow-lg p-6 mb-8 slide-in">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Past 7 Days</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">☀️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">Yesterday</div>
+                            <div class="text-sm text-gray-600">Sunny, Hot</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">35° / 24°</div>
+                        <div class="text-sm text-gray-600">0mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">⛅</div>
+                        <div>
+                            <div class="font-bold text-gray-800">2 days ago</div>
+                            <div class="text-sm text-gray-600">Partly Cloudy</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">31° / 22°</div>
+                        <div class="text-sm text-gray-600">0mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">🌧️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">3 days ago</div>
+                            <div class="text-sm text-gray-600">Heavy Rain</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">25° / 18°</div>
+                        <div class="text-sm text-gray-600">45mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">⛈️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">4 days ago</div>
+                            <div class="text-sm text-gray-600">Thunderstorm</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">23° / 17°</div>
+                        <div class="text-sm text-gray-600">62mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">☁️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">5 days ago</div>
+                            <div class="text-sm text-gray-600">Overcast</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">27° / 19°</div>
+                        <div class="text-sm text-gray-600">2mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">🌤️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">6 days ago</div>
+                            <div class="text-sm text-gray-600">Partly Sunny</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">30° / 21°</div>
+                        <div class="text-sm text-gray-600">0mm rain</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">☀️</div>
+                        <div>
+                            <div class="font-bold text-gray-800">7 days ago</div>
+                            <div class="text-sm text-gray-600">Clear Sky</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-800">33° / 23°</div>
+                        <div class="text-sm text-gray-600">0mm rain</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Weather Info -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Sun & Moon -->
+            <div class="bg-white rounded-3xl shadow-lg p-6 slide-in">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Sun & Moon</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl">🌅</div>
+                            <span class="font-medium">Sunrise</span>
+                        </div>
+                        <span class="font-bold text-orange-600">6:12 AM</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-orange-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl">🌇</div>
+                            <span class="font-medium">Sunset</span>
+                        </div>
+                        <span class="font-bold text-orange-600">7:28 PM</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl">🌙</div>
+                            <span class="font-medium">Moon Phase</span>
+                        </div>
+                        <span class="font-bold text-blue-600">Waxing Crescent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Air Quality -->
+            <div class="bg-white rounded-3xl shadow-lg p-6 slide-in">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Air Quality</h3>
+                <div class="text-center mb-4">
+                    <div class="text-4xl font-bold text-yellow-600 mb-2">156</div>
+                    <div class="text-lg font-medium text-yellow-600">Moderate</div>
+                    <div class="text-sm text-gray-600">PM2.5 • Sensitive groups should limit outdoor activities</div>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">PM2.5</span>
+                        <span class="text-sm font-medium">156 μg/m³</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">PM10</span>
+                        <span class="text-sm font-medium">89 μg/m³</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">O3</span>
+                        <span class="text-sm font-medium">45 μg/m³</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Map of India -->
+        <div class="bg-white rounded-3xl shadow-lg p-6 slide-in">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">India Weather Map</h3>
+            <div class="bg-gradient-to-br from-blue-50 to-green-50 rounded-2xl p-8 relative overflow-hidden" style="height: 600px;">
+                <!-- India Map SVG -->
+                <svg viewBox="0 0 800 600" class="w-full h-full absolute inset-0">
+                    <!-- India outline -->
+                    <path d="M200 100 L250 80 L300 85 L350 90 L400 95 L450 100 L500 110 L520 130 L530 150 L540 180 L545 220 L540 260 L530 300 L520 340 L500 380 L480 420 L460 450 L440 470 L420 485 L400 495 L380 500 L360 505 L340 508 L320 510 L300 508 L280 505 L260 500 L240 490 L220 475 L200 455 L185 430 L175 400 L170 370 L168 340 L170 310 L175 280 L180 250 L185 220 L190 190 L195 160 L200 130 Z" 
+                          fill="#e0f2fe" stroke="#0369a1" stroke-width="2" class="drop-shadow-lg"/>
+                    
+                    <!-- State boundaries (simplified) -->
+                    <path d="M200 200 L300 190 L350 200 L400 210 L450 220" stroke="#94a3b8" stroke-width="1" fill="none" opacity="0.5"/>
+                    <path d="M180 300 L280 290 L380 300 L480 310" stroke="#94a3b8" stroke-width="1" fill="none" opacity="0.5"/>
+                    <path d="M200 400 L300 390 L400 400 L450 410" stroke="#94a3b8" stroke-width="1" fill="none" opacity="0.5"/>
+                </svg>
+
+                <!-- Weather Icons for Major Cities -->
+                
+                <!-- Delhi (North) -->
+                <div class="absolute top-16 left-1/2 transform -translate-x-1/2 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 0.5s;" onclick="showCityWeather('Delhi')">
+                    <div class="text-3xl mb-1">☀️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Delhi</div>
+                        <div class="text-xs text-orange-600">34°C</div>
+                    </div>
+                </div>
+
+                <!-- Mumbai (West) -->
+                <div class="absolute top-1/2 left-20 transform -translate-y-1/2 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 1s;" onclick="showCityWeather('Mumbai')">
+                    <div class="text-3xl mb-1">⛅</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Mumbai</div>
+                        <div class="text-xs text-blue-600">29°C</div>
+                    </div>
+                </div>
+
+                <!-- Kolkata (East) -->
+                <div class="absolute top-1/3 right-24 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 1.5s;" onclick="showCityWeather('Kolkata')">
+                    <div class="text-3xl mb-1">🌧️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Kolkata</div>
+                        <div class="text-xs text-blue-600">26°C</div>
+                    </div>
+                </div>
+
+                <!-- Chennai (South East) -->
+                <div class="absolute bottom-24 right-32 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 2s;" onclick="showCityWeather('Chennai')">
+                    <div class="text-3xl mb-1">🌤️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Chennai</div>
+                        <div class="text-xs text-yellow-600">31°C</div>
+                    </div>
+                </div>
+
+                <!-- Bangalore (South) -->
+                <div class="absolute bottom-32 left-1/3 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 2.5s;" onclick="showCityWeather('Bangalore')">
+                    <div class="text-3xl mb-1">☁️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Bangalore</div>
+                        <div class="text-xs text-gray-600">24°C</div>
+                    </div>
+                </div>
+
+                <!-- Hyderabad (South Central) -->
+                <div class="absolute bottom-40 left-1/2 transform -translate-x-1/2 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 3s;" onclick="showCityWeather('Hyderabad')">
+                    <div class="text-3xl mb-1">⛈️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Hyderabad</div>
+                        <div class="text-xs text-purple-600">27°C</div>
+                    </div>
+                </div>
+
+                <!-- Pune (West Central) -->
+                <div class="absolute top-2/3 left-28 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 3.5s;" onclick="showCityWeather('Pune')">
+                    <div class="text-3xl mb-1">🌦️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Pune</div>
+                        <div class="text-xs text-blue-600">25°C</div>
+                    </div>
+                </div>
+
+                <!-- Jaipur (North West) -->
+                <div class="absolute top-1/4 left-1/3 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 4s;" onclick="showCityWeather('Jaipur')">
+                    <div class="text-3xl mb-1">☀️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Jaipur</div>
+                        <div class="text-xs text-orange-600">36°C</div>
+                    </div>
+                </div>
+
+                <!-- Ahmedabad (West) -->
+                <div class="absolute top-1/3 left-16 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 4.5s;" onclick="showCityWeather('Ahmedabad')">
+                    <div class="text-3xl mb-1">☀️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Ahmedabad</div>
+                        <div class="text-xs text-orange-600">38°C</div>
+                    </div>
+                </div>
+
+                <!-- Kochi (South West) -->
+                <div class="absolute bottom-16 left-20 text-center weather-icon cursor-pointer" 
+                     style="animation-delay: 5s;" onclick="showCityWeather('Kochi')">
+                    <div class="text-3xl mb-1">🌧️</div>
+                    <div class="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-lg">
+                        <div class="text-xs font-bold text-gray-800">Kochi</div>
+                        <div class="text-xs text-blue-600">28°C</div>
+                    </div>
+                </div>
+
+                <!-- Weather Legend -->
+                <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
+                    <h4 class="text-sm font-bold text-gray-800 mb-2">Weather Legend</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center space-x-1">
+                            <span>☀️</span>
+                            <span>Sunny</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>⛅</span>
+                            <span>Partly Cloudy</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>🌧️</span>
+                            <span>Rainy</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>⛈️</span>
+                            <span>Thunderstorm</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>☁️</span>
+                            <span>Cloudy</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>🌦️</span>
+                            <span>Light Rain</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature Scale -->
+                <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-lg">
+                    <h4 class="text-sm font-bold text-gray-800 mb-2">Temperature</h4>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-20 bg-gradient-to-t from-blue-500 via-green-500 via-yellow-500 to-red-500 rounded-full"></div>
+                        <div class="text-xs space-y-2">
+                            <div class="text-red-600">40°C</div>
+                            <div class="text-yellow-600">30°C</div>
+                            <div class="text-green-600">20°C</div>
+                            <div class="text-blue-600">10°C</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated weather effects -->
+                <div class="absolute inset-0 pointer-events-none">
+                    <!-- Rain drops for rainy cities -->
+                    <div class="absolute top-1/3 right-24 w-1 h-1 bg-blue-400 rounded-full rain-animation" style="animation-delay: 0s;"></div>
+                    <div class="absolute top-1/3 right-20 w-1 h-1 bg-blue-400 rounded-full rain-animation" style="animation-delay: 0.5s;"></div>
+                    <div class="absolute bottom-16 left-24 w-1 h-1 bg-blue-400 rounded-full rain-animation" style="animation-delay: 1s;"></div>
+                    
+                    <!-- Sun rays for sunny cities -->
+                    <div class="absolute top-16 left-1/2 w-20 h-20 transform -translate-x-1/2 -translate-y-1/2">
+                        <div class="absolute inset-0 border-2 border-yellow-300 rounded-full sun-rays opacity-30"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Controls -->
+            <div class="flex justify-between items-center mt-4">
+                <div class="text-sm text-gray-600">
+                    🔄 Last updated: 5 minutes ago
+                </div>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200 transition-all">
+                        Temperature
+                    </button>
+                    <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 transition-all">
+                        Precipitation
+                    </button>
+                    <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 transition-all">
+                        Wind
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Temperature toggle functionality
+        let isCelsius = true;
+        document.getElementById('tempToggle').addEventListener('click', function() {
+            isCelsius = !isCelsius;
+            // Here you would implement temperature conversion
+            console.log('Temperature unit toggled to:', isCelsius ? 'Celsius' : 'Fahrenheit');
+        });
+
+        // Refresh weather function
+        function refreshWeather() {
+            // Show loading state
+            const button = event.target;
+            button.innerHTML = '🔄 Updating...';
+            button.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                button.innerHTML = '🔄 Refresh';
+                button.disabled = false;
+                
+                // Show success notification
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-lg z-50';
+                notification.textContent = 'Weather data updated!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }, 2000);
+        }
+
+        // Add smooth animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all weather cards
+        document.querySelectorAll('.weather-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add click effects to weather cards
+        document.querySelectorAll('.weather-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // Simulate real-time weather updates
+        setInterval(() => {
+            // Update time stamps
+            const timeElements = document.querySelectorAll('[data-time]');
+            timeElements.forEach(el => {
+                // Update relative time
+            });
+        }, 60000); // Update every minute
+
+        // Add loading animation on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('slide-in');
+        });
+
+        // City weather popup function
+        function showCityWeather(cityName) {
+            const cityData = {
+                'Delhi': { temp: '34°C', condition: 'Sunny', humidity: '45%', wind: '8 km/h', icon: '☀️' },
+                'Mumbai': { temp: '29°C', condition: 'Partly Cloudy', humidity: '78%', wind: '12 km/h', icon: '⛅' },
+                'Kolkata': { temp: '26°C', condition: 'Rainy', humidity: '85%', wind: '15 km/h', icon: '🌧️' },
+                'Chennai': { temp: '31°C', condition: 'Partly Sunny', humidity: '70%', wind: '10 km/h', icon: '🌤️' },
+                'Bangalore': { temp: '24°C', condition: 'Cloudy', humidity: '65%', wind: '6 km/h', icon: '☁️' },
+                'Hyderabad': { temp: '27°C', condition: 'Thunderstorm', humidity: '80%', wind: '18 km/h', icon: '⛈️' },
+                'Pune': { temp: '25°C', condition: 'Light Rain', humidity: '72%', wind: '9 km/h', icon: '🌦️' },
+                'Jaipur': { temp: '36°C', condition: 'Sunny', humidity: '35%', wind: '7 km/h', icon: '☀️' },
+                'Ahmedabad': { temp: '38°C', condition: 'Sunny', humidity: '40%', wind: '5 km/h', icon: '☀️' },
+                'Kochi': { temp: '28°C', condition: 'Rainy', humidity: '88%', wind: '14 km/h', icon: '🌧️' }
+            };
+
+            const city = cityData[cityName];
+            if (city) {
+                // Create popup
+                const popup = document.createElement('div');
+                popup.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+                popup.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 max-w-sm mx-4 text-center slide-in">
+                        <div class="text-6xl mb-4">${city.icon}</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">${cityName}</h3>
+                        <div class="text-4xl font-bold text-blue-600 mb-2">${city.temp}</div>
+                        <div class="text-lg text-gray-600 mb-4">${city.condition}</div>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-blue-50 rounded-xl p-3">
+                                <div class="text-sm text-gray-600">Humidity</div>
+                                <div class="font-bold text-blue-600">${city.humidity}</div>
+                            </div>
+                            <div class="bg-green-50 rounded-xl p-3">
+                                <div class="text-sm text-gray-600">Wind</div>
+                                <div class="font-bold text-green-600">${city.wind}</div>
+                            </div>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" 
+                                class="bg-india-blue text-white px-6 py-2 rounded-xl hover:bg-blue-700 transition-all">
+                            Close
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                
+                // Remove popup when clicking outside
+                popup.addEventListener('click', function(e) {
+                    if (e.target === popup) {
+                        popup.remove();
+                    }
+                });
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ff1f5a5330f3eb',t:'MTc1ODAxMjY5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

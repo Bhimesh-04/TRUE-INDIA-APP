@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Restaurants - Food Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'food-orange': '#ff6b35',
+                        'food-green': '#4ade80',
+                        'food-red': '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .restaurant-card {
+            transition: all 0.3s ease;
+        }
+        
+        .restaurant-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .image-placeholder {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+            border: 2px dashed #94a3b8;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff6b35, #f97316);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .veg-badge {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .nonveg-badge {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+        }
+        
+        .price-range {
+            color: #10b981;
+        }
+        
+        .distance-badge {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .nutrition-bar {
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .cuisine-tag {
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+        
+        .delivery-time {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-orange-50 via-white to-red-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='/oooo/userdashboard.html'" class="text-food-orange hover:text-food-red transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl">🍽️</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-food-orange">Nearby Restaurants</h1>
+                            <span class="text-sm text-gray-500">Discover delicious food around you</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-gray-100 rounded-lg px-3 py-2">
+                        <span class="text-sm">📍</span>
+                        <span class="text-sm text-gray-700">Current Location</span>
+                    </div>
+                    <select class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-food-orange focus:outline-none">
+                        <option>🚚 Delivery</option>
+                        <option>🏃 Pickup</option>
+                        <option>🍽️ Dine-in</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Search and Filters -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+                <div class="flex-1">
+                    <div class="relative">
+                        <input type="text" placeholder="Search restaurants, cuisines, dishes..." 
+                               class="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:border-food-orange focus:outline-none">
+                        <span class="absolute left-4 top-3.5 text-gray-400">🔍</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-food-orange focus:outline-none">
+                        <option>💰 All Prices</option>
+                        <option>💰 Budget (₹100-300)</option>
+                        <option>💰💰 Mid-range (₹300-600)</option>
+                        <option>💰💰💰 Premium (₹600+)</option>
+                    </select>
+                    <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-food-orange focus:outline-none">
+                        <option>📍 Distance</option>
+                        <option>📍 Within 1 km</option>
+                        <option>📍 Within 3 km</option>
+                        <option>📍 Within 5 km</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-3 mb-8 justify-center">
+            <button class="filter-btn active px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('all')">
+                🍽️ All Restaurants
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('veg')">
+                🥗 Vegetarian
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('nonveg')">
+                🍖 Non-Vegetarian
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('indian')">
+                🇮🇳 Indian
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('chinese')">
+                🥢 Chinese
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('italian')">
+                🍝 Italian
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('fastfood')">
+                🍔 Fast Food
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterRestaurants('desserts')">
+                🍰 Desserts
+            </button>
+        </div>
+
+        <!-- Restaurants Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="restaurantsGrid">
+            
+            <!-- 1. Spice Garden (Indian Veg) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="veg indian">
+                <div class="image-placeholder h-48 w-full">
+                    [Spice Garden Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Spice Garden</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.2)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">🥗 Pure Veg</span>
+                        <span class="cuisine-tag">North Indian</span>
+                        <span class="cuisine-tag">South Indian</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.8 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 25-30 mins</span>
+                        <span class="price-range font-medium">₹200-400 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Indian vegetarian cuisine with traditional spices and fresh ingredients. Famous for thali and regional specialties.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Dishes:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Paneer Butter Masala</span>
+                                <span class="font-medium">₹280</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Dal Makhani</span>
+                                <span class="font-medium">₹220</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Veg Thali</span>
+                                <span class="font-medium">₹350</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('spicegarden')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Tandoor Express (Indian Non-Veg) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nonveg indian">
+                <div class="image-placeholder h-48 w-full">
+                    [Tandoor Express Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Tandoor Express</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.5)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🍖 Non-Veg</span>
+                        <span class="cuisine-tag">Mughlai</span>
+                        <span class="cuisine-tag">Tandoor</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.2 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 30-35 mins</span>
+                        <span class="price-range font-medium">₹400-700 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Specializes in tandoor-cooked meats and traditional Mughlai cuisine. Known for succulent kebabs and biryanis.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Dishes:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Biryani</span>
+                                <span class="font-medium">₹380</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Mutton Seekh Kebab</span>
+                                <span class="font-medium">₹450</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Butter Chicken</span>
+                                <span class="font-medium">₹420</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('tandoorexpress')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Dragon Palace (Chinese) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="chinese nonveg">
+                <div class="image-placeholder h-48 w-full">
+                    [Dragon Palace Chinese Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Dragon Palace</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.1)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🥢 Chinese</span>
+                        <span class="cuisine-tag">Indo-Chinese</span>
+                        <span class="cuisine-tag">Thai</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.1 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 35-40 mins</span>
+                        <span class="price-range font-medium">₹300-500 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Chinese and Indo-Chinese cuisine with fresh ingredients and traditional cooking methods.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Dishes:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Manchurian</span>
+                                <span class="font-medium">₹320</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Veg Hakka Noodles</span>
+                                <span class="font-medium">₹250</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Sweet & Sour Pork</span>
+                                <span class="font-medium">₹380</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('dragonpalace')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Pasta Paradise (Italian) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="italian veg">
+                <div class="image-placeholder h-48 w-full">
+                    [Pasta Paradise Italian Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Pasta Paradise</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.3)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">🍝 Italian</span>
+                        <span class="cuisine-tag">Continental</span>
+                        <span class="cuisine-tag">Pizza</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.5 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 25-30 mins</span>
+                        <span class="price-range font-medium">₹400-600 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Italian cuisine with handmade pasta, wood-fired pizzas, and fresh Mediterranean ingredients.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Dishes:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Margherita Pizza</span>
+                                <span class="font-medium">₹350</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Alfredo Pasta</span>
+                                <span class="font-medium">₹320</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Lasagna</span>
+                                <span class="font-medium">₹420</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('pastaparadise')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. Burger Junction (Fast Food) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="fastfood nonveg">
+                <div class="image-placeholder h-48 w-full">
+                    [Burger Junction Fast Food Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Burger Junction</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.0)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🍔 Fast Food</span>
+                        <span class="cuisine-tag">American</span>
+                        <span class="cuisine-tag">Burgers</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.5 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 15-20 mins</span>
+                        <span class="price-range font-medium">₹200-350 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Gourmet burgers, crispy fries, and shakes. Fresh ingredients with customizable options for every taste.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Dishes:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Deluxe Burger</span>
+                                <span class="font-medium">₹180</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Loaded Fries</span>
+                                <span class="font-medium">₹120</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chocolate Shake</span>
+                                <span class="font-medium">₹150</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('burgerjunction')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. Sweet Dreams (Desserts) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="desserts veg">
+                <div class="image-placeholder h-48 w-full">
+                    [Sweet Dreams Dessert Shop Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Sweet Dreams</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.6)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">🍰 Desserts</span>
+                        <span class="cuisine-tag">Bakery</span>
+                        <span class="cuisine-tag">Ice Cream</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.7 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 20-25 mins</span>
+                        <span class="price-range font-medium">₹150-300 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Artisanal desserts, fresh cakes, pastries, and premium ice creams. Perfect for celebrations and sweet cravings.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chocolate Truffle Cake</span>
+                                <span class="font-medium">₹450/kg</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Tiramisu</span>
+                                <span class="font-medium">₹180</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Belgian Waffle</span>
+                                <span class="font-medium">₹220</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('sweetdreams')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Continue with more restaurants... -->
+            <!-- 7. Green Bowl (Healthy Veg) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="veg">
+                <div class="image-placeholder h-48 w-full">
+                    [Green Bowl Healthy Food Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Green Bowl</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.4)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">🥗 Healthy</span>
+                        <span class="cuisine-tag">Salads</span>
+                        <span class="cuisine-tag">Smoothies</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.8 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 20-25 mins</span>
+                        <span class="price-range font-medium">₹250-400 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Fresh, organic, and nutritious meals. Specializes in salads, smoothie bowls, and healthy alternatives.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Quinoa Power Bowl</span>
+                                <span class="font-medium">₹280</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Acai Berry Smoothie</span>
+                                <span class="font-medium">₹220</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Mediterranean Salad</span>
+                                <span class="font-medium">₹250</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('greenbowl')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 8. Biryani House (Indian Non-Veg) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nonveg indian">
+                <div class="image-placeholder h-48 w-full">
+                    [Biryani House Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Biryani House</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.7)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🍛 Biryani</span>
+                        <span class="cuisine-tag">Hyderabadi</span>
+                        <span class="cuisine-tag">Lucknowi</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.3 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 40-45 mins</span>
+                        <span class="price-range font-medium">₹350-600 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Hyderabadi and Lucknowi biryanis cooked in traditional dum style with aromatic basmati rice.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Hyderabadi Mutton Biryani</span>
+                                <span class="font-medium">₹450</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Dum Biryani</span>
+                                <span class="font-medium">₹380</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Veg Biryani</span>
+                                <span class="font-medium">₹280</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('biryanihouse')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 9. Sushi Zen (Japanese) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nonveg">
+                <div class="image-placeholder h-48 w-full">
+                    [Sushi Zen Japanese Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Sushi Zen</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.3)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🍣 Japanese</span>
+                        <span class="cuisine-tag">Sushi</span>
+                        <span class="cuisine-tag">Ramen</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 3.2 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 45-50 mins</span>
+                        <span class="price-range font-medium">₹800-1200 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Japanese cuisine with fresh sushi, sashimi, and traditional ramen. Premium ingredients imported from Japan.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Salmon Sashimi</span>
+                                <span class="font-medium">₹650</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Ramen</span>
+                                <span class="font-medium">₹480</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>California Roll</span>
+                                <span class="font-medium">₹420</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('sushizen')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. Taco Fiesta (Mexican) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nonveg">
+                <div class="image-placeholder h-48 w-full">
+                    [Taco Fiesta Mexican Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Taco Fiesta</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.1)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🌮 Mexican</span>
+                        <span class="cuisine-tag">Tex-Mex</span>
+                        <span class="cuisine-tag">Burritos</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.9 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 30-35 mins</span>
+                        <span class="price-range font-medium">₹300-500 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Vibrant Mexican flavors with authentic tacos, burritos, and quesadillas. Fresh salsas and guacamole made daily.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Chicken Burrito Bowl</span>
+                                <span class="font-medium">₹320</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Beef Tacos (3 pcs)</span>
+                                <span class="font-medium">₹280</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Loaded Nachos</span>
+                                <span class="font-medium">₹250</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('tacofiesta')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 11. Café Mocha (Coffee & Snacks) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="veg desserts">
+                <div class="image-placeholder h-48 w-full">
+                    [Café Mocha Coffee Shop Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Café Mocha</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.2)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">☕ Café</span>
+                        <span class="cuisine-tag">Coffee</span>
+                        <span class="cuisine-tag">Sandwiches</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.6 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 15-20 mins</span>
+                        <span class="price-range font-medium">₹150-300 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Cozy café with artisan coffee, fresh sandwiches, and homemade pastries. Perfect for work meetings and casual hangouts.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Cappuccino</span>
+                                <span class="font-medium">₹120</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Grilled Chicken Sandwich</span>
+                                <span class="font-medium">₹180</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Blueberry Muffin</span>
+                                <span class="font-medium">₹80</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('cafemocha')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 12. Mumbai Street Food -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="veg indian">
+                <div class="image-placeholder h-48 w-full">
+                    [Mumbai Street Food Stall Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Mumbai Street Food</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.6)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="veg-badge px-2 py-1 rounded-full text-xs">🥘 Street Food</span>
+                        <span class="cuisine-tag">Chaat</span>
+                        <span class="cuisine-tag">Pav Bhaji</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.1 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 20-25 mins</span>
+                        <span class="price-range font-medium">₹100-250 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Authentic Mumbai street food experience with fresh chaats, pav bhaji, and vada pav. Hygienic preparation with traditional flavors.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Pav Bhaji</span>
+                                <span class="font-medium">₹80</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Bhel Puri</span>
+                                <span class="font-medium">₹60</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Vada Pav</span>
+                                <span class="font-medium">₹25</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('mumbaistreet')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 13. The Grill House (BBQ & Steaks) -->
+            <div class="restaurant-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nonveg">
+                <div class="image-placeholder h-48 w-full">
+                    [The Grill House BBQ Restaurant Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">The Grill House</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.4)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="nonveg-badge px-2 py-1 rounded-full text-xs">🥩 BBQ</span>
+                        <span class="cuisine-tag">Steaks</span>
+                        <span class="cuisine-tag">Grilled</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.8 km</span>
+                        <span class="delivery-time px-2 py-1 rounded-full text-xs">⏱️ 40-45 mins</span>
+                        <span class="price-range font-medium">₹600-1000 for two</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Premium steakhouse with perfectly grilled meats, BBQ specialties, and craft cocktails. Fine dining experience with quality cuts.</p>
+                    
+                    <!-- Popular Dishes -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🔥 Popular Items:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Ribeye Steak (250g)</span>
+                                <span class="font-medium">₹850</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>BBQ Chicken Wings</span>
+                                <span class="font-medium">₹380</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span>Grilled Salmon</span>
+                                <span class="font-medium">₹720</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showRestaurantDetails('grillhouse')" class="w-full bg-food-orange text-white py-2 rounded-xl hover:bg-orange-600 transition-all">
+                        View Menu & Details
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Load More Button -->
+        <div class="text-center mt-12">
+            <button class="bg-gradient-to-r from-food-orange to-food-red text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all">
+                🔍 Load More Restaurants
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterRestaurants(category) {
+            const cards = document.querySelectorAll('.restaurant-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            cards.forEach(card => {
+                const categories = card.dataset.category.split(' ');
+                if (category === 'all' || categories.includes(category)) {
+                    card.style.display = 'block';
+                    card.classList.add('slide-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Show restaurant details function
+        function showRestaurantDetails(restaurantId) {
+            const restaurantData = {
+                'spicegarden': {
+                    name: 'Spice Garden',
+                    type: 'Pure Vegetarian',
+                    cuisine: 'North Indian, South Indian',
+                    rating: 4.2,
+                    distance: '0.8 km',
+                    deliveryTime: '25-30 mins',
+                    priceRange: '₹200-400 for two',
+                    address: '123 MG Road, Near City Mall, Bangalore - 560001',
+                    phone: '+91 98765 43210',
+                    menu: [
+                        { name: 'Paneer Butter Masala', price: 280, calories: 420, protein: '18g', fat: '28g', type: 'veg' },
+                        { name: 'Dal Makhani', price: 220, calories: 350, protein: '15g', fat: '20g', type: 'veg' },
+                        { name: 'Veg Thali', price: 350, calories: 650, protein: '25g', fat: '35g', type: 'veg' },
+                        { name: 'Palak Paneer', price: 260, calories: 380, protein: '16g', fat: '25g', type: 'veg' },
+                        { name: 'Chole Bhature', price: 180, calories: 520, protein: '12g', fat: '22g', type: 'veg' }
+                    ],
+                    desserts: [
+                        { name: 'Gulab Jamun', price: 80, calories: 150, protein: '3g', fat: '8g' },
+                        { name: 'Ras Malai', price: 120, calories: 180, protein: '5g', fat: '10g' },
+                        { name: 'Kulfi', price: 60, calories: 120, protein: '4g', fat: '6g' }
+                    ],
+                    features: ['Pure Vegetarian', 'Home Delivery', 'Dine-in', 'Takeaway', 'Online Payment'],
+                    timings: 'Open: 11:00 AM - 11:00 PM'
+                },
+                'tandoorexpress': {
+                    name: 'Tandoor Express',
+                    type: 'Non-Vegetarian',
+                    cuisine: 'Mughlai, Tandoor',
+                    rating: 4.5,
+                    distance: '1.2 km',
+                    deliveryTime: '30-35 mins',
+                    priceRange: '₹400-700 for two',
+                    address: '456 Brigade Road, Near Metro Station, Bangalore - 560025',
+                    phone: '+91 87654 32109',
+                    menu: [
+                        { name: 'Chicken Biryani', price: 380, calories: 580, protein: '35g', fat: '25g', type: 'nonveg' },
+                        { name: 'Mutton Seekh Kebab', price: 450, calories: 420, protein: '32g', fat: '28g', type: 'nonveg' },
+                        { name: 'Butter Chicken', price: 420, calories: 520, protein: '38g', fat: '32g', type: 'nonveg' },
+                        { name: 'Tandoori Chicken', price: 350, calories: 380, protein: '42g', fat: '18g', type: 'nonveg' },
+                        { name: 'Fish Tikka', price: 480, calories: 320, protein: '45g', fat: '15g', type: 'nonveg' }
+                    ],
+                    desserts: [
+                        { name: 'Shahi Tukda', price: 150, calories: 280, protein: '6g', fat: '15g' },
+                        { name: 'Phirni', price: 120, calories: 200, protein: '5g', fat: '8g' },
+                        { name: 'Baklava', price: 180, calories: 320, protein: '4g', fat: '18g' }
+                    ],
+                    features: ['Non-Vegetarian', 'Tandoor Speciality', 'Home Delivery', 'Dine-in', 'Bar Available'],
+                    timings: 'Open: 12:00 PM - 12:00 AM'
+                }
+                // Add more restaurant data as needed
+            };
+
+            const restaurant = restaurantData[restaurantId];
+            if (restaurant) {
+                // Create detailed popup
+                const popup = document.createElement('div');
+                popup.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop';
+                popup.innerHTML = `
+                    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-screen overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">${restaurant.name}</h2>
+                                    <p class="text-gray-600">${restaurant.cuisine}</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <div class="rating-stars">★★★★☆ ${restaurant.rating}</div>
+                                        <span class="text-sm text-gray-600">${restaurant.distance}</span>
+                                        <span class="text-sm text-gray-600">${restaurant.deliveryTime}</span>
+                                    </div>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-3xl">×</button>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <!-- Restaurant Info -->
+                                <div class="lg:col-span-1">
+                                    <div class="image-placeholder h-48 w-full mb-4 rounded-2xl">
+                                        [${restaurant.name} Interior Image Slot]
+                                    </div>
+                                    
+                                    <div class="space-y-4">
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">📍 Contact Info</h4>
+                                            <p class="text-sm text-gray-700 mb-1">${restaurant.address}</p>
+                                            <p class="text-sm text-gray-700 mb-1">📞 ${restaurant.phone}</p>
+                                            <p class="text-sm text-gray-700">${restaurant.timings}</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">✨ Features</h4>
+                                            <div class="flex flex-wrap gap-2">
+                                                ${restaurant.features.map(feature => `
+                                                    <span class="cuisine-tag">${feature}</span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">💰 Price Range</h4>
+                                            <p class="text-food-orange font-medium">${restaurant.priceRange}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Menu -->
+                                <div class="lg:col-span-2">
+                                    <h4 class="font-bold text-xl mb-4">🍽️ Menu</h4>
+                                    
+                                    <div class="space-y-4">
+                                        <div>
+                                            <h5 class="font-bold text-lg mb-3 text-food-orange">Main Dishes</h5>
+                                            <div class="space-y-3">
+                                                ${restaurant.menu.map(item => `
+                                                    <div class="bg-gray-50 rounded-xl p-4">
+                                                        <div class="flex justify-between items-start mb-2">
+                                                            <div class="flex-1">
+                                                                <h6 class="font-medium text-gray-800">${item.name}</h6>
+                                                                <div class="flex items-center space-x-4 mt-1 text-sm text-gray-600">
+                                                                    <span>🔥 ${item.calories} cal</span>
+                                                                    <span>💪 ${item.protein}</span>
+                                                                    <span>🥑 ${item.fat}</span>
+                                                                    <span class="${item.type === 'veg' ? 'veg-badge' : 'nonveg-badge'} px-2 py-1 rounded-full text-xs">
+                                                                        ${item.type === 'veg' ? '🥗' : '🍖'}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="text-right">
+                                                                <div class="font-bold text-food-orange">₹${item.price}</div>
+                                                                <button class="bg-food-orange text-white px-3 py-1 rounded-lg text-sm mt-1 hover:bg-orange-600 transition-all">
+                                                                    Add +
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Nutrition Bar -->
+                                                        <div class="mt-3">
+                                                            <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                                                <span>Nutrition Breakdown</span>
+                                                                <span>${item.calories} calories</span>
+                                                            </div>
+                                                            <div class="nutrition-bar bg-gray-200">
+                                                                <div class="h-full bg-gradient-to-r from-green-400 to-blue-500" style="width: ${Math.min((parseInt(item.protein.replace('g', '')) / 50) * 100, 100)}%"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h5 class="font-bold text-lg mb-3 text-food-orange">🍰 Desserts</h5>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                ${restaurant.desserts.map(dessert => `
+                                                    <div class="bg-gray-50 rounded-xl p-3">
+                                                        <div class="flex justify-between items-center">
+                                                            <div>
+                                                                <h6 class="font-medium text-gray-800">${dessert.name}</h6>
+                                                                <div class="text-xs text-gray-600 mt-1">
+                                                                    ${dessert.calories} cal • ${dessert.protein} • ${dessert.fat}
+                                                                </div>
+                                                            </div>
+                                                            <div class="text-right">
+                                                                <div class="font-bold text-food-orange">₹${dessert.price}</div>
+                                                                <button class="bg-food-orange text-white px-2 py-1 rounded text-xs mt-1 hover:bg-orange-600 transition-all">
+                                                                    Add
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4 mt-8">
+                                <button class="flex-1 bg-food-orange text-white py-3 rounded-xl hover:bg-orange-600 transition-all">
+                                    🛒 Order Now
+                                </button>
+                                <button class="flex-1 bg-food-green text-white py-3 rounded-xl hover:bg-green-600 transition-all">
+                                    📞 Call Restaurant
+                                </button>
+                                <button class="flex-1 bg-blue-500 text-white py-3 rounded-xl hover:bg-blue-600 transition-all">
+                                    🗺️ View on Map
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                
+                // Close on outside click
+                popup.addEventListener('click', function(e) {
+                    if (e.target === popup) {
+                        popup.remove();
+                    }
+                });
+            }
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all restaurant cards
+        document.querySelectorAll('.restaurant-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add loading animation on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('slide-in');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ff3ca741b27fdd',t:'MTc1ODAxMzg5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

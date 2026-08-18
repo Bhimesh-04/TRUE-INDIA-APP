@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Danger Zones in India - Demo</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCQWznHpnfIGP2FrPKfQMozEKY6-cb1b-Q&libraries=geometry"></script>
+    <script>
+      let map;
+
+      function initMap() {
+        // Center map on India
+        const indiaCenter = { lat: 21.1466, lng: 79.0889 };
+
+        map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 5,
+          center: indiaCenter,
+        });
+
+        // Example "danger zones" (lat, lng, radius in meters)
+        const dangerZones = [
+            {"name":"New Delhi","lat":28.613939, "lng":77.209021, "radius":15000},
+            {"name":"Mumbai","lat":19.075983, "lng":72.877655, "radius":15000},
+            {"name":"Kolkata","lat":22.572646, "lng":88.363895, "radius":15000},
+            {"name":"Chennai","lat":13.082680, "lng":80.270718, "radius":15000},
+            {"name":"Bengaluru","lat":12.971599, "lng":77.594563, "radius":15000},
+            {"name":"Hyderabad","lat":17.385044, "lng":78.486671, "radius":15000},
+            {"name":"Ahmedabad","lat":23.022505, "lng":72.571362, "radius":10000},
+            {"name":"Pune","lat":18.520430, "lng":73.856743, "radius":10000},
+            {"name":"Surat","lat":21.170240, "lng":72.831062, "radius":10000},
+            {"name":"Jaipur","lat":26.912434, "lng":75.787270, "radius":10000},
+            {"name":"Lucknow","lat":26.846694, "lng":80.946166, "radius":10000},
+            {"name":"Kanpur","lat":26.449923, "lng":80.331874, "radius":10000},
+            {"name":"Nagpur","lat":21.145800, "lng":79.088154, "radius":10000},
+            {"name":"Indore","lat":22.719568, "lng":75.857727, "radius":10000},
+            {"name":"Bhopal","lat":23.259933, "lng":77.412615, "radius":10000},
+            {"name":"Ludhiana","lat":30.900965, "lng":75.857276, "radius":7000},
+            {"name":"Agra","lat":27.176670, "lng":78.008072, "radius":7000},
+            {"name":"Nashik","lat":19.997453, "lng":73.789802, "radius":7000},
+            {"name":"Vadodara","lat":22.307158, "lng":73.181219, "radius":7000},
+            {"name":"Faridabad","lat":28.408912, "lng":77.317789, "radius":7000},
+            {"name":"Meerut","lat":28.984462, "lng":77.706413, "radius":7000},
+            {"name":"Rajkot","lat":22.303894, "lng":70.802162, "radius":7000},
+            {"name":"Kalyan-Dombivli","lat":19.250551, "lng":73.160191, "radius":7000},
+            {"name":"Vasai-Virar","lat":19.391003, "lng":72.839722, "radius":7000},
+            {"name":"Varanasi","lat":25.317645, "lng":82.973914, "radius":7000},
+            {"name":"Srinagar","lat":34.083656, "lng":74.797371, "radius":7000},
+            {"name":"Jodhpur","lat":26.238946, "lng":73.024309, "radius":7000},
+            {"name":"Raipur","lat":21.251384, "lng":81.629637, "radius":7000},
+            {"name":"Aurangabad","lat":19.876165, "lng":75.343314, "radius":7000},
+            {"name":"Dhanbad","lat":23.795746, "lng":86.430447, "radius":7000},
+            {"name":"Amritsar","lat":31.634000, "lng":74.872264, "radius":7000},
+            {"name":"Navi Mumbai","lat":19.0330, "lng":73.0297, "radius":7000},
+            {"name":"Prayagraj (Allahabad)","lat":25.435801, "lng":81.846311, "radius":7000},
+            {"name":"Howrah","lat":22.595769, "lng":88.263633, "radius":7000},
+            {"name":"Ranchi","lat":23.344100, "lng":85.309563, "radius":7000},
+            {"name":"Gwalior","lat":26.218287, "lng":78.182830, "radius":7000},
+            {"name":"Jabalpur","lat":23.181467, "lng":79.986407, "radius":7000},
+            {"name":"Coimbatore","lat":11.016845, "lng":76.955833, "radius":7000},
+            {"name":"Vijayawada","lat":16.506174, "lng":80.648015, "radius":7000},
+            {"name":"Madurai","lat":9.925200, "lng":78.119774, "radius":7000},
+            {"name":"Patna","lat":25.594095, "lng":85.137566, "radius":7000},
+            {"name":"Kozhikode","lat":11.258753, "lng":75.780411, "radius":7000},
+            {"name":"Thiruvananthapuram","lat":8.524139, "lng":76.936638, "radius":7000},
+            {"name":"Guwahati","lat":26.144516, "lng":91.736237, "radius":7000},
+            {"name":"Dehradun","lat":30.316540, "lng":78.032188, "radius":7000},
+            {"name":"Bhubaneswar","lat":20.296059, "lng":85.824539, "radius":7000},
+            {"name":"Jalandhar","lat":31.326015, "lng":75.576179, "radius":7000},
+            {"name":"Thane","lat":19.218331, "lng":72.978089, "radius":7000},
+            {"name":"Allahabad/Prayagraj","lat":25.435801, "lng":81.846311, "radius":7000},
+            {"name":"Moradabad","lat":28.838974, "lng":78.773468, "radius":7000},
+            {"name":"Tiruchirappalli","lat":10.790483, "lng":78.704673, "radius":7000},
+            {"name":"Bareilly","lat":28.367033, "lng":79.430436, "radius":7000},
+            {"name":"Aligarh","lat":27.897394, "lng":78.088013, "radius":7000},
+            {"name":"Salem","lat":11.664325, "lng":78.146011, "radius":7000},
+            {"name":"Gurugram (Gurgaon)","lat":28.459497, "lng":77.026638, "radius":10000},
+            {"name":"Noida","lat":28.535517, "lng":77.391029, "radius":10000},
+            {"name":"Ghaziabad","lat":28.669157, "lng":77.453758, "radius":7000},
+            {"name":"Kochi","lat":9.931233, "lng":76.267303, "radius":7000},
+            {"name":"Mangalore","lat":12.914142, "lng":74.855956, "radius":7000},
+            {"name":"Udaipur","lat":24.585445, "lng":73.712479, "radius":7000},
+            {"name":"Warangal","lat":18.000430, "lng":79.589012, "radius":7000},
+            {"name":"Tirupati","lat":13.627877, "lng":79.419179, "radius":7000},
+            {"name":"Jamshedpur","lat":22.804565, "lng":86.202875, "radius":7000},
+            {"name":"Bhavnagar","lat":21.764500, "lng":72.151535, "radius":4000},
+            {"name":"Kolhapur","lat":16.704690, "lng":74.244964, "radius":4000},
+            {"name":"Nellore","lat":14.4426, "lng":79.9865, "radius":4000},
+            {"name":"Tirunelveli","lat":8.7139, "lng":77.7561, "radius":4000},
+            {"name":"Mathura","lat":27.4924, "lng":77.6737, "radius":4000},
+            {"name":"Ambattur","lat":13.1000, "lng":80.1667, "radius":4000},
+            {"name":"Siliguri","lat":26.6910, "lng":88.4285, "radius":4000},
+            {"name":"Ajmer","lat":26.4499, "lng":74.6399, "radius":4000},
+            {"name":"Malegaon","lat":20.5535, "lng":73.9754, "radius":4000},
+            {"name":"Kurnool","lat":15.8281, "lng":78.0373, "radius":4000},
+            {"name":"Shimla","lat":31.1048, "lng":77.1734, "radius":4000},
+            {"name":"Shillong","lat":25.5788, "lng":91.8933, "radius":7000},
+            {"name":"Imphal","lat":24.8170, "lng":93.9368, "radius":7000},
+            {"name":"Aizawl","lat":23.7271, "lng":92.7176, "radius":7000},
+            {"name":"Itanagar","lat":27.0844, "lng":93.6053, "radius":7000},
+            {"name":"Kohima","lat":25.6746, "lng":94.1066, "radius":7000},
+            {"name":"Port Blair","lat":11.6234, "lng":92.7265, "radius":4000},
+            {"name":"Dibrugarh","lat":27.4728, "lng":94.9114, "radius":4000},
+            {"name":"Rourkela","lat":22.2604, "lng":84.8536, "radius":4000},
+            {"name":"Bikaner","lat":28.0229, "lng":73.3119, "radius":4000},
+            {"name":"Srinagar (Jammu & Kashmir)","lat":34.0837, "lng":74.7974, "radius":7000},
+            {"name":"Bhagalpur","lat":25.2431, "lng":86.9842, "radius":4000},
+            {"name":"Mysore","lat":12.2958, "lng":76.6394, "radius":7000},
+            {"name":"Shimoga","lat":13.9299, "lng":75.5681, "radius":4000},
+            {"name":"Cuttack","lat":20.4625, "lng":85.8828, "radius":4000},
+            {"name":"Nanded","lat":19.1526, "lng":77.3210, "radius":4000},
+            {"name":"Kochi (Ernakulam)","lat":9.9312, "lng":76.2673, "radius":7000},
+            {"name":"Dharwad","lat":15.4589, "lng":75.0078, "radius":4000},
+            {"name":"Belgaum (Belagavi)","lat":15.8497, "lng":74.4977, "radius":4000},
+            {"name":"Kolhapur","lat":16.7047, "lng":74.24496, "radius":4000}
+            ];
+
+        // Draw circles for each danger zone
+        dangerZones.forEach((zone) => {
+          const location = { lat: zone.lat, lng: zone.lng };
+
+          new google.maps.Circle({
+            map: map,
+            center: location,
+            radius: zone.radius,
+            fillColor: "#FF0000",
+            fillOpacity: 0.3,
+            strokeColor: "#FF0000",
+            strokeOpacity: 0.7,
+          });
+
+          new google.maps.Marker({
+            position: location,
+            map: map,
+            title: "Danger Zone: " + zone.name,
+          });
+        });
+      }
+    </script>
+  </head>
+  <body onload="initMap()">
+    <h2>🚨 Danger Zones in India (Demo)</h2>
+    <div id="map" style="height:600px; width:100%;"></div>
+  </body>
+</html>

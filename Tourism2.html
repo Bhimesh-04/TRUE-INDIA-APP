@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tourist Safety & Incident Response System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Theme Variables */
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border: #374151;
+        }
+
+        [data-theme="night"] {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #06d6a0;
+            --accent: #ffd60a;
+            --danger: #ff006e;
+            --bg-primary: #0f0f23;
+            --bg-secondary: #16213e;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #2d3748;
+        }
+
+        [data-theme="ocean"] {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #06b6d4;
+            --accent: #f97316;
+            --danger: #dc2626;
+            --bg-primary: #f0f9ff;
+            --bg-secondary: #e0f2fe;
+            --text-primary: #0c4a6e;
+            --text-secondary: #0369a1;
+            --border: #bae6fd;
+        }
+
+        /* Dynamic Styles */
+        .bg-primary { background-color: var(--bg-primary); }
+        .bg-secondary { background-color: var(--bg-secondary); }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .border-custom { border-color: var(--border); }
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+        .btn-secondary { background-color: var(--secondary); }
+        .btn-accent { background-color: var(--accent); }
+        .btn-danger { background-color: var(--danger); }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        .slide-up { animation: slideUp 0.6s ease-out; }
+        .bounce-in { animation: bounceIn 0.8s ease-out; }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+        .float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounceIn { 
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulseGlow { 
+            0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(16, 185, 129, 0.8); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Interactive Elements */
+        .interactive-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        [data-theme="dark"] .glass-effect {
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+
+        /* Page Transitions */
+        .page-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page-hidden {
+            display: none !important;
+        }
+
+        .page-content {
+            display: block;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+        /* Loading Animation */
+        .loading-spinner {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Notification Styles */
+        .notification {
+            transform: translateX(400px);
+            transition: transform 0.3s ease-in-out;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-primary text-primary transition-all duration-300" data-theme="light">
+    <!-- Navigation -->
+    <nav class="bg-primary border-b border-custom fixed w-full z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-10 h-10 btn-primary rounded-lg flex items-center justify-center mr-3 float">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-primary">SafeTourism</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="showPage('home')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">Home</button>
+                    <button onclick="showPage('features')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">Features</button>
+                    <button onclick="showPage('dashboard')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">Dashboard</button>
+                    <button onclick="showPage('tourist-id')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">Tourist ID</button>
+                    <button onclick="showPage('emergency')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">Emergency</button>
+                    <button onclick="showPage('about')" class="nav-link text-secondary hover:text-primary font-medium transition-colors">About</button>
+                    
+                    <!-- Theme Selector -->
+                    <div class="relative">
+                        <button id="theme-btn" class="p-2 rounded-lg bg-secondary text-white hover:opacity-80 transition-opacity">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                            </svg>
+                        </button>
+                        <div id="theme-menu" class="absolute right-0 mt-2 w-48 bg-primary rounded-lg shadow-lg border border-custom hidden">
+                            <button onclick="setTheme('light')" class="w-full text-left px-4 py-2 text-primary hover:bg-secondary hover:text-white rounded-t-lg transition-colors">☀️ Light</button>
+                            <button onclick="setTheme('dark')" class="w-full text-left px-4 py-2 text-primary hover:bg-secondary hover:text-white transition-colors">🌙 Dark</button>
+                            <button onclick="setTheme('night')" class="w-full text-left px-4 py-2 text-primary hover:bg-secondary hover:text-white transition-colors">🌃 Night</button>
+                            <button onclick="setTheme('ocean')" class="w-full text-left px-4 py-2 text-primary hover:bg-secondary hover:text-white rounded-b-lg transition-colors">🌊 Ocean</button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPage('login')" class="btn-secondary text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">Login</button>
+                </div>
+                
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-primary">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary border-t border-custom">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <button onclick="showPage('home')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">Home</button>
+                <button onclick="showPage('features')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">Features</button>
+                <button onclick="showPage('dashboard')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">Dashboard</button>
+                <button onclick="showPage('tourist-id')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">Tourist ID</button>
+                <button onclick="showPage('emergency')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">Emergency</button>
+                <button onclick="showPage('about')" class="block w-full text-left px-3 py-2 text-primary hover:bg-secondary hover:text-white rounded transition-colors">About</button>
+                <button onclick="showPage('login')" class="block w-full text-left px-3 py-2 btn-secondary text-white rounded transition-colors">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Container -->
+    <div id="page-container" class="pt-16 min-h-screen">
+        
+        <!-- HOME PAGE -->
+        <div id="home-page" class="page-content fade-in">
+            <!-- Hero Section -->
+            <section class="bg-gradient-to-br from-blue-600 via-purple-600 to-blue-800 py-20 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <div class="absolute top-10 left-10 w-20 h-20 btn-secondary rounded-full pulse-glow"></div>
+                    <div class="absolute top-32 right-20 w-16 h-16 btn-accent rounded-full pulse-glow" style="animation-delay: 0.5s;"></div>
+                    <div class="absolute bottom-20 left-1/4 w-12 h-12 btn-secondary rounded-full pulse-glow" style="animation-delay: 1s;"></div>
+                </div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+                    <div class="text-center slide-up">
+                        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                            Smart Tourist Safety &<br>
+                            <span class="text-green-400">Incident Response System</span>
+                        </h1>
+                        <p class="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">
+                            AI + Blockchain + Geo-Fencing for Safer Tourism
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+                            <button onclick="showPage('tourist-id')" class="btn-secondary text-white px-8 py-4 rounded-lg font-semibold text-lg pulse-glow transition-all transform hover:scale-105">
+                                🆔 Generate Tourist ID
+                            </button>
+                            <button onclick="downloadApp()" class="bg-white hover:bg-gray-100 text-blue-900 px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+                                📱 Download App
+                            </button>
+                            <button onclick="showPage('dashboard')" class="border-2 border-white hover:bg-white hover:text-blue-900 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+                                📊 Access Dashboard
+                            </button>
+                        </div>
+                        
+                        <!-- Live Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                            <div class="glass-effect rounded-lg p-6 bounce-in">
+                                <div class="text-3xl font-bold text-white" id="active-tourists">2,847</div>
+                                <div class="text-blue-200">Active Tourists</div>
+                            </div>
+                            <div class="glass-effect rounded-lg p-6 bounce-in" style="animation-delay: 0.2s;">
+                                <div class="text-3xl font-bold text-green-400" id="safety-score">94.2%</div>
+                                <div class="text-blue-200">Safety Score</div>
+                            </div>
+                            <div class="glass-effect rounded-lg p-6 bounce-in" style="animation-delay: 0.4s;">
+                                <div class="text-3xl font-bold text-yellow-400" id="response-time">2.3min</div>
+                                <div class="text-blue-200">Avg Response Time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="py-16 bg-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="interactive-card bg-primary rounded-xl p-6 text-center" onclick="showPage('emergency')">
+                            <div class="w-16 h-16 btn-danger rounded-full flex items-center justify-center mx-auto mb-4 pulse-glow">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-primary mb-2">Emergency Alert</h3>
+                            <p class="text-secondary">Instant help at your fingertips</p>
+                        </div>
+                        
+                        <div class="interactive-card bg-primary rounded-xl p-6 text-center" onclick="showPage('tourist-id')">
+                            <div class="w-16 h-16 btn-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 2L3 7v11a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V7l-7-5z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-primary mb-2">Digital ID</h3>
+                            <p class="text-secondary">Secure blockchain identity</p>
+                        </div>
+                        
+                        <div class="interactive-card bg-primary rounded-xl p-6 text-center" onclick="trackLocation()">
+                            <div class="w-16 h-16 btn-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-primary mb-2">Live Tracking</h3>
+                            <p class="text-secondary">Real-time location monitoring</p>
+                        </div>
+                        
+                        <div class="interactive-card bg-primary rounded-xl p-6 text-center" onclick="showPage('features')">
+                            <div class="w-16 h-16 btn-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-primary mb-2">AI Protection</h3>
+                            <p class="text-secondary">Smart anomaly detection</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- FEATURES PAGE -->
+        <div id="features-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 slide-up">
+                        <h2 class="text-4xl font-bold text-primary mb-4">Advanced Safety Features</h2>
+                        <p class="text-xl text-secondary max-w-3xl mx-auto">Cutting-edge technology ensuring tourist safety through AI, blockchain, and real-time monitoring</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Interactive Feature Cards -->
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('blockchain')">
+                            <div class="w-20 h-20 bg-blue-100 rounded-xl flex items-center justify-center mb-6 float">
+                                <svg class="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 2L3 7v11a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V7l-7-5z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">Blockchain Tourist ID</h3>
+                            <p class="text-secondary mb-4">Secure, time-bound digital identity with tamper-proof blockchain technology</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('ai')">
+                            <div class="w-20 h-20 bg-green-100 rounded-xl flex items-center justify-center mb-6 float" style="animation-delay: 0.2s;">
+                                <svg class="w-10 h-10 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">AI Anomaly Detection</h3>
+                            <p class="text-secondary mb-4">Advanced AI algorithms detect unusual behavior patterns and raise instant alerts</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('geofencing')">
+                            <div class="w-20 h-20 bg-red-100 rounded-xl flex items-center justify-center mb-6 float" style="animation-delay: 0.4s;">
+                                <svg class="w-10 h-10 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">Geo-fencing & Alerts</h3>
+                            <p class="text-secondary mb-4">Real-time warnings when entering high-risk areas with precise location tracking</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- More feature cards... -->
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('emergency')">
+                            <div class="w-20 h-20 bg-orange-100 rounded-xl flex items-center justify-center mb-6 float" style="animation-delay: 0.6s;">
+                                <svg class="w-10 h-10 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">Emergency Response</h3>
+                            <p class="text-secondary mb-4">One-touch panic button with live location sharing to emergency services</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('iot')">
+                            <div class="w-20 h-20 bg-purple-100 rounded-xl flex items-center justify-center mb-6 float" style="animation-delay: 0.8s;">
+                                <svg class="w-10 h-10 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">IoT Integration</h3>
+                            <p class="text-secondary mb-4">Smart bands and tags for remote area monitoring and connectivity</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="interactive-card bg-primary rounded-xl p-8 border border-custom" onclick="showFeatureDetail('multilingual')">
+                            <div class="w-20 h-20 bg-teal-100 rounded-xl flex items-center justify-center mb-6 float" style="animation-delay: 1s;">
+                                <svg class="w-10 h-10 text-teal-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M7 2a1 1 0 011 1v1h3a1 1 0 110 2H9.578a18.87 18.87 0 01-1.724 4.78c.29.354.596.696.914 1.026a1 1 0 11-1.44 1.389c-.188-.196-.373-.396-.554-.6a19.098 19.098 0 01-3.107 3.567 1 1 0 01-1.334-1.49 17.087 17.087 0 003.13-3.733 18.992 18.992 0 01-1.487-2.494 1 1 0 111.79-.89c.234.47.489.928.764 1.372.417-.934.752-1.913.997-2.927H3a1 1 0 110-2h3V3a1 1 0 011-1z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-semibold text-primary mb-4">Multilingual Support</h3>
+                            <p class="text-secondary mb-4">Support for 10+ Indian languages plus English for inclusive accessibility</p>
+                            <div class="flex items-center text-secondary">
+                                <span class="mr-2">Learn more</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboard-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 slide-up">
+                        <h2 class="text-4xl font-bold text-primary mb-4">Real-Time Dashboard</h2>
+                        <p class="text-xl text-secondary">Live monitoring and analytics for enhanced safety</p>
+                    </div>
+
+                    <!-- Dashboard Controls -->
+                    <div class="flex flex-wrap gap-4 mb-8 justify-center">
+                        <button onclick="switchDashboard('tourism')" id="tourism-btn" class="dashboard-btn btn-primary text-white px-6 py-3 rounded-lg font-semibold transition-all">
+                            🏛️ Tourism Department
+                        </button>
+                        <button onclick="switchDashboard('police')" id="police-btn" class="dashboard-btn bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-all">
+                            👮 Police Dashboard
+                        </button>
+                        <button onclick="switchDashboard('tourist')" id="tourist-btn" class="dashboard-btn bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-all">
+                            📱 Tourist View
+                        </button>
+                    </div>
+
+                    <!-- Tourism Dashboard -->
+                    <div id="tourism-dashboard" class="dashboard-content">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <!-- Live Stats -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-primary rounded-xl p-6 border border-custom mb-6">
+                                    <h3 class="text-2xl font-bold text-primary mb-6">Tourist Distribution Heatmap</h3>
+                                    <div class="bg-secondary rounded-lg p-4 h-64 flex items-center justify-center">
+                                        <div class="text-center">
+                                            <div class="w-16 h-16 btn-primary rounded-full flex items-center justify-center mx-auto mb-4 pulse-glow">
+                                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/>
+                                                </svg>
+                                            </div>
+                                            <p class="text-primary font-semibold">Interactive Map Loading...</p>
+                                            <div class="loading-spinner mx-auto mt-4"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="bg-primary rounded-lg p-4 border border-custom interactive-card">
+                                        <div class="text-3xl font-bold text-primary" id="total-tourists">2,847</div>
+                                        <div class="text-secondary">Total Tourists</div>
+                                        <div class="text-sm text-green-600 mt-1">↗️ +12% from yesterday</div>
+                                    </div>
+                                    <div class="bg-primary rounded-lg p-4 border border-custom interactive-card">
+                                        <div class="text-3xl font-bold text-orange-600" id="risk-zones">12</div>
+                                        <div class="text-secondary">Risk Zones</div>
+                                        <div class="text-sm text-red-600 mt-1">⚠️ 3 High Priority</div>
+                                    </div>
+                                    <div class="bg-primary rounded-lg p-4 border border-custom interactive-card">
+                                        <div class="text-3xl font-bold text-green-600" id="safety-percentage">94.2%</div>
+                                        <div class="text-secondary">Safety Score</div>
+                                        <div class="text-sm text-green-600 mt-1">✅ Excellent</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Side Panel -->
+                            <div class="space-y-6">
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">Recent Alerts</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center p-3 bg-red-50 rounded-lg">
+                                            <div class="w-3 h-3 bg-red-500 rounded-full mr-3 pulse-glow"></div>
+                                            <div class="flex-1">
+                                                <div class="text-sm font-medium text-primary">High Risk Area Entry</div>
+                                                <div class="text-xs text-secondary">Tourist ID: TID-2024-001</div>
+                                            </div>
+                                            <div class="text-xs text-secondary">2m ago</div>
+                                        </div>
+                                        <div class="flex items-center p-3 bg-yellow-50 rounded-lg">
+                                            <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                                            <div class="flex-1">
+                                                <div class="text-sm font-medium text-primary">Unusual Movement Pattern</div>
+                                                <div class="text-xs text-secondary">Tourist ID: TID-2024-045</div>
+                                            </div>
+                                            <div class="text-xs text-secondary">5m ago</div>
+                                        </div>
+                                        <div class="flex items-center p-3 bg-green-50 rounded-lg">
+                                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                            <div class="flex-1">
+                                                <div class="text-sm font-medium text-primary">Safe Zone Entry</div>
+                                                <div class="text-xs text-secondary">Tourist ID: TID-2024-023</div>
+                                            </div>
+                                            <div class="text-xs text-secondary">8m ago</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">Quick Actions</h4>
+                                    <div class="space-y-3">
+                                        <button onclick="broadcastAlert()" class="w-full btn-danger text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                            📢 Broadcast Alert
+                                        </button>
+                                        <button onclick="generateReport()" class="w-full btn-primary text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                            📊 Generate Report
+                                        </button>
+                                        <button onclick="updateRiskZones()" class="w-full btn-accent text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                            🗺️ Update Risk Zones
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Police Dashboard -->
+                    <div id="police-dashboard" class="dashboard-content hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div class="lg:col-span-2">
+                                <div class="bg-primary rounded-xl p-6 border border-custom mb-6">
+                                    <h3 class="text-2xl font-bold text-primary mb-6">Emergency Response Center</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div class="bg-red-50 rounded-lg p-4">
+                                            <div class="text-2xl font-bold text-red-600" id="active-emergencies">7</div>
+                                            <div class="text-secondary">Active Emergencies</div>
+                                            <button onclick="viewEmergencies()" class="text-sm text-red-600 hover:underline mt-2">View Details →</button>
+                                        </div>
+                                        <div class="bg-blue-50 rounded-lg p-4">
+                                            <div class="text-2xl font-bold text-blue-600" id="response-teams">23</div>
+                                            <div class="text-secondary">Response Teams</div>
+                                            <button onclick="deployTeam()" class="text-sm text-blue-600 hover:underline mt-2">Deploy Team →</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-secondary rounded-lg p-4">
+                                        <h4 class="font-semibold text-primary mb-3">Live Emergency Feed</h4>
+                                        <div class="space-y-2 max-h-40 overflow-y-auto">
+                                            <div class="flex items-center justify-between p-2 bg-red-100 rounded">
+                                                <span class="text-sm text-primary">🚨 Panic Button Activated - Red Fort Area</span>
+                                                <button onclick="respondToEmergency('001')" class="btn-danger text-white px-3 py-1 rounded text-xs">Respond</button>
+                                            </div>
+                                            <div class="flex items-center justify-between p-2 bg-yellow-100 rounded">
+                                                <span class="text-sm text-primary">⚠️ Tourist Missing - Last seen India Gate</span>
+                                                <button onclick="respondToEmergency('002')" class="btn-accent text-white px-3 py-1 rounded text-xs">Investigate</button>
+                                            </div>
+                                            <div class="flex items-center justify-between p-2 bg-orange-100 rounded">
+                                                <span class="text-sm text-primary">🚑 Medical Emergency - Connaught Place</span>
+                                                <button onclick="respondToEmergency('003')" class="btn-danger text-white px-3 py-1 rounded text-xs">Dispatch</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">E-FIR System</h4>
+                                    <div class="space-y-4">
+                                        <div class="bg-secondary rounded-lg p-4">
+                                            <div class="text-lg font-bold text-primary">23</div>
+                                            <div class="text-secondary text-sm">E-FIRs Generated Today</div>
+                                        </div>
+                                        <button onclick="generateEFIR()" class="w-full btn-primary text-white p-3 rounded-lg font-medium">
+                                            📝 Generate E-FIR
+                                        </button>
+                                        <button onclick="viewFIRs()" class="w-full border border-custom text-primary p-3 rounded-lg font-medium hover:bg-secondary transition-colors">
+                                            📋 View All FIRs
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">Communication</h4>
+                                    <div class="space-y-3">
+                                        <button onclick="contactTourist()" class="w-full btn-secondary text-white p-3 rounded-lg font-medium">
+                                            📞 Contact Tourist
+                                        </button>
+                                        <button onclick="alertNearbyUnits()" class="w-full btn-accent text-white p-3 rounded-lg font-medium">
+                                            📡 Alert Nearby Units
+                                        </button>
+                                        <button onclick="coordinateResponse()" class="w-full btn-primary text-white p-3 rounded-lg font-medium">
+                                            🤝 Coordinate Response
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tourist Dashboard -->
+                    <div id="tourist-dashboard" class="dashboard-content hidden">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="bg-primary rounded-xl p-8 border border-custom text-center mb-8">
+                                <h3 class="text-3xl font-bold text-primary mb-4">Your Safety Dashboard</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="bg-green-50 rounded-lg p-6">
+                                        <div class="text-4xl mb-2">✅</div>
+                                        <div class="text-lg font-semibold text-primary">Safe Zone</div>
+                                        <div class="text-secondary">You're in a monitored area</div>
+                                    </div>
+                                    <div class="bg-blue-50 rounded-lg p-6">
+                                        <div class="text-4xl mb-2">🆔</div>
+                                        <div class="text-lg font-semibold text-primary">ID Verified</div>
+                                        <div class="text-secondary">Digital ID active</div>
+                                    </div>
+                                    <div class="bg-purple-50 rounded-lg p-6">
+                                        <div class="text-4xl mb-2">📍</div>
+                                        <div class="text-lg font-semibold text-primary">Tracked</div>
+                                        <div class="text-secondary">Location sharing on</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Emergency Button -->
+                            <div class="bg-primary rounded-xl p-8 border border-custom text-center mb-8">
+                                <h4 class="text-2xl font-bold text-primary mb-6">Emergency Services</h4>
+                                <button onclick="activatePanicButton()" class="btn-danger text-white px-12 py-6 rounded-full text-2xl font-bold pulse-glow hover:scale-105 transition-transform">
+                                    🚨 PANIC BUTTON
+                                </button>
+                                <p class="text-secondary mt-4">Press and hold for 3 seconds to activate emergency response</p>
+                            </div>
+
+                            <!-- Travel Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">Current Itinerary</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center p-3 bg-secondary rounded-lg">
+                                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                            <div>
+                                                <div class="font-medium text-primary">Red Fort</div>
+                                                <div class="text-sm text-secondary">Completed - 2 hours ago</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center p-3 bg-blue-50 rounded-lg">
+                                            <div class="w-3 h-3 bg-blue-500 rounded-full mr-3 pulse-glow"></div>
+                                            <div>
+                                                <div class="font-medium text-primary">India Gate</div>
+                                                <div class="text-sm text-secondary">Current location</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center p-3 bg-secondary rounded-lg">
+                                            <div class="w-3 h-3 bg-gray-400 rounded-full mr-3"></div>
+                                            <div>
+                                                <div class="font-medium text-primary">Lotus Temple</div>
+                                                <div class="text-sm text-secondary">Next - 1 hour</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-primary rounded-xl p-6 border border-custom">
+                                    <h4 class="text-xl font-semibold text-primary mb-4">Safety Alerts</h4>
+                                    <div class="space-y-3">
+                                        <div class="p-3 bg-green-50 rounded-lg">
+                                            <div class="text-sm font-medium text-green-800">All Clear</div>
+                                            <div class="text-xs text-green-600">No safety concerns in your area</div>
+                                        </div>
+                                        <div class="p-3 bg-yellow-50 rounded-lg">
+                                            <div class="text-sm font-medium text-yellow-800">Weather Alert</div>
+                                            <div class="text-xs text-yellow-600">Light rain expected in 2 hours</div>
+                                        </div>
+                                        <div class="p-3 bg-blue-50 rounded-lg">
+                                            <div class="text-sm font-medium text-blue-800">Traffic Update</div>
+                                            <div class="text-xs text-blue-600">Heavy traffic on route to next destination</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TOURIST ID PAGE -->
+        <div id="tourist-id-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 slide-up">
+                        <h2 class="text-4xl font-bold text-primary mb-4">Generate Digital Tourist ID</h2>
+                        <p class="text-xl text-secondary">Secure blockchain-based identity for safe travel</p>
+                    </div>
+
+                    <div class="bg-primary rounded-xl p-8 border border-custom">
+                        <div id="id-form" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Full Name *</label>
+                                    <input type="text" id="fullName" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your full name">
+                                </div>
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Nationality *</label>
+                                    <select id="nationality" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="">Select nationality</option>
+                                        <option value="indian">Indian</option>
+                                        <option value="us">United States</option>
+                                        <option value="uk">United Kingdom</option>
+                                        <option value="canada">Canada</option>
+                                        <option value="australia">Australia</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Passport/ID Number *</label>
+                                    <input type="text" id="passportId" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter passport or ID number">
+                                </div>
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Phone Number *</label>
+                                    <input type="tel" id="phoneNumber" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="+91 XXXXX XXXXX">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Travel Start Date *</label>
+                                    <input type="date" id="startDate" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-primary font-medium mb-2">Travel End Date *</label>
+                                    <input type="date" id="endDate" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-primary font-medium mb-2">Emergency Contact *</label>
+                                <input type="text" id="emergencyContact" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Name and phone number">
+                            </div>
+
+                            <div>
+                                <label class="block text-primary font-medium mb-2">Planned Destinations</label>
+                                <textarea id="destinations" rows="3" class="w-full p-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="List the places you plan to visit..."></textarea>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="agreeTerms" class="w-4 h-4 text-blue-600 bg-secondary border-custom rounded focus:ring-blue-500">
+                                <label for="agreeTerms" class="ml-2 text-secondary">I agree to the <a href="#" class="text-blue-600 hover:underline">Terms of Service</a> and <a href="#" class="text-blue-600 hover:underline">Privacy Policy</a></label>
+                            </div>
+
+                            <button onclick="generateTouristID()" class="w-full btn-primary text-white py-4 rounded-lg font-semibold text-lg hover:opacity-90 transition-opacity">
+                                🆔 Generate Digital Tourist ID
+                            </button>
+                        </div>
+
+                        <!-- Generated ID Display -->
+                        <div id="generated-id" class="hidden">
+                            <div class="text-center mb-8">
+                                <div class="w-20 h-20 btn-secondary rounded-full flex items-center justify-center mx-auto mb-4 bounce-in">
+                                    <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-2xl font-bold text-primary mb-2">Digital Tourist ID Generated!</h3>
+                                <p class="text-secondary">Your secure blockchain-based identity is ready</p>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 text-white mb-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div>
+                                        <h4 class="text-xl font-bold">Digital Tourist ID</h4>
+                                        <p class="text-blue-100">Government of India</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm text-blue-100">ID Number</div>
+                                        <div class="font-mono font-bold" id="generated-id-number">TID-2024-001</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <div class="text-blue-100">Name</div>
+                                        <div class="font-semibold" id="id-name">John Doe</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-blue-100">Nationality</div>
+                                        <div class="font-semibold" id="id-nationality">Indian</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-blue-100">Valid From</div>
+                                        <div class="font-semibold" id="id-valid-from">2024-01-15</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-blue-100">Valid Until</div>
+                                        <div class="font-semibold" id="id-valid-until">2024-01-30</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 pt-4 border-t border-blue-400">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-sm text-blue-100">Blockchain Verified ✅</div>
+                                        <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center">
+                                            <div class="text-xs text-gray-800 font-mono">QR CODE</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button onclick="downloadID()" class="btn-secondary text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                                    📱 Download to Phone
+                                </button>
+                                <button onclick="emailID()" class="btn-accent text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                                    📧 Email Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- EMERGENCY PAGE -->
+        <div id="emergency-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 slide-up">
+                        <h2 class="text-4xl font-bold text-primary mb-4">Emergency Response Center</h2>
+                        <p class="text-xl text-secondary">24/7 emergency assistance for tourists</p>
+                    </div>
+
+                    <!-- Emergency Button -->
+                    <div class="bg-primary rounded-xl p-12 border border-custom text-center mb-8">
+                        <h3 class="text-3xl font-bold text-primary mb-6">Need Immediate Help?</h3>
+                        <button onclick="activatePanicButton()" class="btn-danger text-white px-16 py-8 rounded-full text-3xl font-bold pulse-glow hover:scale-105 transition-transform mb-6">
+                            🚨 EMERGENCY ALERT
+                        </button>
+                        <p class="text-secondary text-lg">Press and hold for 3 seconds to send your location to emergency services</p>
+                        <div class="mt-6 p-4 bg-red-50 rounded-lg">
+                            <p class="text-red-800 font-medium">⚠️ Only use in genuine emergencies</p>
+                            <p class="text-red-600 text-sm">False alarms may result in penalties</p>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contacts -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card" onclick="callEmergency('police')">
+                            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-xl font-semibold text-primary mb-2">Police</h4>
+                            <p class="text-3xl font-bold text-red-600 mb-2">100</p>
+                            <p class="text-secondary">Emergency Police Helpline</p>
+                        </div>
+
+                        <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card" onclick="callEmergency('medical')">
+                            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 2L3 7v11a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V7l-7-5z"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-xl font-semibold text-primary mb-2">Medical</h4>
+                            <p class="text-3xl font-bold text-green-600 mb-2">108</p>
+                            <p class="text-secondary">Emergency Medical Services</p>
+                        </div>
+
+                        <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card" onclick="callEmergency('tourist')">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-xl font-semibold text-primary mb-2">Tourist Helpline</h4>
+                            <p class="text-3xl font-bold text-blue-600 mb-2">1363</p>
+                            <p class="text-secondary">24/7 Tourist Assistance</p>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Features -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-primary rounded-xl p-6 border border-custom">
+                            <h4 class="text-xl font-semibold text-primary mb-4">Location Sharing</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                                    <span class="text-primary">Share Live Location</span>
+                                    <button onclick="shareLocation()" class="btn-secondary text-white px-4 py-2 rounded-lg text-sm">Enable</button>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                                    <span class="text-primary">Emergency Contacts</span>
+                                    <button onclick="manageContacts()" class="btn-primary text-white px-4 py-2 rounded-lg text-sm">Manage</button>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                                    <span class="text-primary">Auto-Alert Timer</span>
+                                    <button onclick="setTimer()" class="btn-accent text-white px-4 py-2 rounded-lg text-sm">Set</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-primary rounded-xl p-6 border border-custom">
+                            <h4 class="text-xl font-semibold text-primary mb-4">Quick Actions</h4>
+                            <div class="space-y-3">
+                                <button onclick="reportIncident()" class="w-full btn-danger text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                    📝 Report Incident
+                                </button>
+                                <button onclick="requestEscort()" class="w-full btn-accent text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                    👮 Request Police Escort
+                                </button>
+                                <button onclick="medicalAssistance()" class="w-full btn-secondary text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                    🏥 Medical Assistance
+                                </button>
+                                <button onclick="safeTransport()" class="w-full btn-primary text-white p-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                                    🚗 Safe Transport
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div id="about-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 slide-up">
+                        <h2 class="text-4xl font-bold text-primary mb-4">About the Project</h2>
+                        <p class="text-xl text-secondary">Making tourism safer with advanced technology</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+                        <div>
+                            <h3 class="text-3xl font-bold text-primary mb-6">Vision & Mission</h3>
+                            <p class="text-lg text-secondary mb-6">
+                                The Smart Tourist Safety Monitoring & Incident Response System is a revolutionary initiative by the Ministry of Tourism, Government of India, designed to ensure the safety and security of tourists visiting India.
+                            </p>
+                            <p class="text-lg text-secondary mb-6">
+                                Our mission is to leverage cutting-edge technologies including AI, blockchain, and IoT to provide comprehensive safety coverage for tourists while enabling efficient monitoring and rapid response capabilities for authorities.
+                            </p>
+                            <div class="bg-blue-50 p-6 rounded-lg">
+                                <h4 class="text-xl font-semibold text-primary mb-3">Key Objectives</h4>
+                                <ul class="space-y-2 text-secondary">
+                                    <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Enhanced tourist safety and confidence</li>
+                                    <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Rapid emergency response capabilities</li>
+                                    <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Real-time monitoring and analytics</li>
+                                    <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Boost tourism industry growth</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl p-8 text-white">
+                            <h4 class="text-2xl font-bold mb-6">How It Works</h4>
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="btn-secondary rounded-full w-10 h-10 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                                        <span class="text-white font-bold">1</span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold mb-1">Tourist ID Generation</h5>
+                                        <p class="text-blue-100 text-sm">Secure blockchain-based digital identity creation with biometric verification</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="btn-secondary rounded-full w-10 h-10 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                                        <span class="text-white font-bold">2</span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold mb-1">AI Monitoring</h5>
+                                        <p class="text-blue-100 text-sm">Continuous behavior analysis and anomaly detection using machine learning</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="btn-secondary rounded-full w-10 h-10 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                                        <span class="text-white font-bold">3</span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold mb-1">Alert Response</h5>
+                                        <p class="text-blue-100 text-sm">Instant notifications and coordinated emergency response with local authorities</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technology Stack -->
+                    <div class="mb-16">
+                        <h3 class="text-3xl font-bold text-primary text-center mb-12">Technology Stack</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card">
+                                <div class="text-4xl mb-4">🤖</div>
+                                <h4 class="text-xl font-semibold text-primary mb-2">Artificial Intelligence</h4>
+                                <p class="text-secondary">Machine learning algorithms for behavior analysis and threat detection</p>
+                            </div>
+                            <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card">
+                                <div class="text-4xl mb-4">⛓️</div>
+                                <h4 class="text-xl font-semibold text-primary mb-2">Blockchain</h4>
+                                <p class="text-secondary">Secure, tamper-proof digital identity and transaction records</p>
+                            </div>
+                            <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card">
+                                <div class="text-4xl mb-4">📡</div>
+                                <h4 class="text-xl font-semibold text-primary mb-2">IoT Integration</h4>
+                                <p class="text-secondary">Smart devices and sensors for comprehensive monitoring</p>
+                            </div>
+                            <div class="bg-primary rounded-xl p-6 border border-custom text-center interactive-card">
+                                <div class="text-4xl mb-4">🗺️</div>
+                                <h4 class="text-xl font-semibold text-primary mb-2">Geo-fencing</h4>
+                                <p class="text-secondary">Location-based alerts and safety zone monitoring</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Government Partnership -->
+                    <div class="bg-primary rounded-xl p-8 border border-custom">
+                        <div class="text-center mb-8">
+                            <h3 class="text-3xl font-bold text-primary mb-4">Government Partnership</h3>
+                            <p class="text-xl text-secondary">Backed by the Government of India</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <span class="text-2xl">🏛️</span>
+                                </div>
+                                <h4 class="text-lg font-semibold text-primary mb-2">Ministry of Tourism</h4>
+                                <p class="text-secondary">Government of India</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <span class="text-2xl">🇮🇳</span>
+                                </div>
+                                <h4 class="text-lg font-semibold text-primary mb-2">Digital India</h4>
+                                <p class="text-secondary">Technology Initiative</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <span class="text-2xl">🛡️</span>
+                                </div>
+                                <h4 class="text-lg font-semibold text-primary mb-2">Make in India</h4>
+                                <p class="text-secondary">Indigenous Development</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <div id="login-page" class="page-content page-hidden fade-in">
+            <section class="py-20 bg-secondary">
+                <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-8 slide-up">
+                        <h2 class="text-3xl font-bold text-primary mb-4">Access Portal</h2>
+                        <p class="text-xl text-secondary">Choose your access type</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <button onclick="loginAs('tourist')" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-xl font-semibold text-lg hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105 interactive-card">
+                            <div class="text-3xl mb-2">🆔</div>
+                            <div class="text-xl mb-1">Tourist Login/Register</div>
+                            <div class="text-sm opacity-75">Generate Digital ID & Access App</div>
+                        </button>
+                        
+                        <button onclick="loginAs('police')" class="w-full bg-gradient-to-r from-red-600 to-red-700 text-white p-6 rounded-xl font-semibold text-lg hover:from-red-700 hover:to-red-800 transition-all transform hover:scale-105 interactive-card">
+                            <div class="text-3xl mb-2">👮</div>
+                            <div class="text-xl mb-1">Police Dashboard Access</div>
+                            <div class="text-sm opacity-75">Emergency Response & Monitoring</div>
+                        </button>
+                        
+                        <button onclick="loginAs('tourism')" class="w-full bg-gradient-to-r from-green-600 to-green-700 text-white p-6 rounded-xl font-semibold text-lg hover:from-green-700 hover:to-green-800 transition-all transform hover:scale-105 interactive-card">
+                            <div class="text-3xl mb-2">🏛️</div>
+                            <div class="text-xl mb-1">Tourism Department Login</div>
+                            <div class="text-sm opacity-75">Analytics & Management Portal</div>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Footer -->
+    <footer class="bg-primary border-t border-custom py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 btn-secondary rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-primary">SafeTourism</span>
+                    </div>
+                    <p class="text-secondary">Making tourism safer with advanced technology and real-time monitoring.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold text-primary mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-secondary">
+                        <li><button onclick="showPage('home')" class="hover:text-primary transition-colors">Home</button></li>
+                        <li><button onclick="showPage('features')" class="hover:text-primary transition-colors">Features</button></li>
+                        <li><button onclick="showPage('dashboard')" class="hover:text-primary transition-colors">Dashboard</button></li>
+                        <li><button onclick="showPage('about')" class="hover:text-primary transition-colors">About</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold text-primary mb-4">Services</h4>
+                    <ul class="space-y-2 text-secondary">
+                        <li><button onclick="showPage('tourist-id')" class="hover:text-primary transition-colors">Tourist ID Generation</button></li>
+                        <li><button onclick="showPage('emergency')" class="hover:text-primary transition-colors">Emergency Response</button></li>
+                        <li><button onclick="downloadApp()" class="hover:text-primary transition-colors">Mobile App</button></li>
+                        <li><button onclick="showPage('dashboard')" class="hover:text-primary transition-colors">Dashboard Access</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold text-primary mb-4">Government</h4>
+                    <ul class="space-y-2 text-secondary">
+                        <li class="text-secondary">Ministry of Tourism</li>
+                        <li class="text-secondary">Government of India</li>
+                        <li class="text-secondary">Digital India Initiative</li>
+                        <li class="text-secondary">Make in India</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-custom mt-8 pt-8 text-center text-secondary">
+                <p>&copy; 2024 Smart Tourist Safety System. Government of India. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentPage = 'home';
+        let currentTheme = 'light';
+        let currentDashboard = 'tourism';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            startLiveUpdates();
+        });
+
+        function initializeApp() {
+            // Set initial theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            
+            // Initialize event listeners
+            setupEventListeners();
+            
+            // Show initial page after a brief delay
+            setTimeout(() => {
+                showPage('home');
+            }, 100);
+        }
+
+        function setupEventListeners() {
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+                const mobileMenu = document.getElementById('mobile-menu');
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Theme menu toggle
+            document.getElementById('theme-btn').addEventListener('click', function() {
+                const themeMenu = document.getElementById('theme-menu');
+                themeMenu.classList.toggle('hidden');
+            });
+
+            // Close theme menu when clicking outside
+            document.addEventListener('click', function(e) {
+                const themeBtn = document.getElementById('theme-btn');
+                const themeMenu = document.getElementById('theme-menu');
+                if (!themeBtn.contains(e.target) && !themeMenu.contains(e.target)) {
+                    themeMenu.classList.add('hidden');
+                }
+            });
+
+            // Form validation
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', clearFieldError);
+            });
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.add('page-hidden');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(pageId + '-page');
+            if (targetPage) {
+                targetPage.classList.remove('page-hidden');
+                currentPage = pageId;
+                
+                // Update navigation
+                updateNavigation(pageId);
+                
+                // Close mobile menu
+                document.getElementById('mobile-menu').classList.add('hidden');
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // Add page-specific animations
+                setTimeout(() => {
+                    animatePageElements(targetPage);
+                }, 50);
+            }
+        }
+
+        function updateNavigation(activePageId) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('text-primary', 'font-bold');
+                link.classList.add('text-secondary');
+            });
+            
+            // Highlight active nav item (simplified approach)
+            const activeLink = document.querySelector(`button[onclick="showPage('${activePageId}')"]`);
+            if (activeLink && activeLink.classList.contains('nav-link')) {
+                activeLink.classList.remove('text-secondary');
+                activeLink.classList.add('text-primary', 'font-bold');
+            }
+        }
+
+        function animatePageElements(page) {
+            const elements = page.querySelectorAll('.interactive-card, .slide-up, .bounce-in');
+            elements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+                element.classList.add('fade-in');
+            });
+        }
+
+        // Theme management
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            currentTheme = theme;
+            localStorage.setItem('theme', theme);
+            
+            // Update theme button icon
+            const themeBtn = document.getElementById('theme-btn');
+            const icons = {
+                light: '☀️',
+                dark: '🌙',
+                night: '🌃',
+                ocean: '🌊'
+            };
+            
+            // Hide theme menu
+            document.getElementById('theme-menu').classList.add('hidden');
+            
+            showNotification(`Theme changed to ${theme}`, 'success');
+        }
+
+        // Dashboard management
+        function switchDashboard(type) {
+            // Hide all dashboards
+            const dashboards = document.querySelectorAll('.dashboard-content');
+            dashboards.forEach(dashboard => {
+                dashboard.classList.add('hidden');
+            });
+
+            // Show selected dashboard
+            const targetDashboard = document.getElementById(type + '-dashboard');
+            if (targetDashboard) {
+                targetDashboard.classList.remove('hidden');
+                currentDashboard = type;
+                
+                // Update dashboard buttons
+                const buttons = document.querySelectorAll('.dashboard-btn');
+                buttons.forEach(btn => {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('bg-gray-300', 'text-gray-700');
+                });
+                
+                const activeBtn = document.getElementById(type + '-btn');
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-gray-300', 'text-gray-700');
+                    activeBtn.classList.add('btn-primary', 'text-white');
+                }
+                
+                showNotification(`Switched to ${type} dashboard`, 'info');
+            }
+        }
+
+        // Interactive functions
+        function generateTouristID() {
+            const form = document.getElementById('id-form');
+            const generatedSection = document.getElementById('generated-id');
+            
+            // Validate form
+            if (!validateTouristIDForm()) {
+                return;
+            }
+            
+            // Show loading
+            showNotification('Generating your digital tourist ID...', 'info');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide form and show generated ID
+                form.classList.add('hidden');
+                generatedSection.classList.remove('hidden');
+                
+                // Populate generated ID with form data
+                const fullName = document.getElementById('fullName').value;
+                const nationality = document.getElementById('nationality').value;
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                document.getElementById('id-name').textContent = fullName;
+                document.getElementById('id-nationality').textContent = nationality;
+                document.getElementById('id-valid-from').textContent = startDate;
+                document.getElementById('id-valid-until').textContent = endDate;
+                document.getElementById('generated-id-number').textContent = `TID-2024-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`;
+                
+                showNotification('Digital Tourist ID generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function validateTouristIDForm() {
+            const requiredFields = ['fullName', 'nationality', 'passportId', 'phoneNumber', 'startDate', 'endDate', 'emergencyContact'];
+            let isValid = true;
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    showFieldError(field, 'This field is required');
+                    isValid = false;
+                }
+            });
+            
+            // Check if terms are agreed
+            const agreeTerms = document.getElementById('agreeTerms');
+            if (!agreeTerms.checked) {
+                showNotification('Please agree to the terms and conditions', 'error');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function validateField(event) {
+            const field = event.target;
+            clearFieldError(field);
+            
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                showFieldError(field, 'This field is required');
+            }
+            
+            // Specific validations
+            if (field.type === 'email' && field.value && !isValidEmail(field.value)) {
+                showFieldError(field, 'Please enter a valid email address');
+            }
+            
+            if (field.type === 'tel' && field.value && !isValidPhone(field.value)) {
+                showFieldError(field, 'Please enter a valid phone number');
+            }
+        }
+
+        function showFieldError(field, message) {
+            clearFieldError(field);
+            field.classList.add('border-red-500');
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'text-red-500 text-sm mt-1 field-error';
+            errorDiv.textContent = message;
+            field.parentNode.appendChild(errorDiv);
+        }
+
+        function clearFieldError(field) {
+            field.classList.remove('border-red-500');
+            const errorDiv = field.parentNode.querySelector('.field-error');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function isValidPhone(phone) {
+            return /^[\+]?[1-9][\d]{0,15}$/.test(phone.replace(/\s/g, ''));
+        }
+
+        // Emergency functions
+        function activatePanicButton() {
+            showNotification('🚨 EMERGENCY ALERT ACTIVATED!', 'error');
+            
+            setTimeout(() => {
+                showNotification('📍 Location shared with emergency services', 'info');
+            }, 1000);
+            
+            setTimeout(() => {
+                showNotification('👮 Police units dispatched to your location', 'success');
+            }, 2000);
+            
+            setTimeout(() => {
+                showNotification('📞 Emergency contact notified', 'info');
+            }, 3000);
+        }
+
+        function callEmergency(type) {
+            const numbers = {
+                police: '100',
+                medical: '108',
+                tourist: '1363'
+            };
+            
+            const messages = {
+                police: 'Connecting to Police Emergency Services...',
+                medical: 'Connecting to Medical Emergency Services...',
+                tourist: 'Connecting to Tourist Helpline...'
+            };
+            
+            showNotification(messages[type], 'info');
+            
+            setTimeout(() => {
+                showNotification(`📞 Dialing ${numbers[type]}...`, 'success');
+            }, 1000);
+        }
+
+        // Utility functions
+        function downloadApp() {
+            showNotification('📱 Redirecting to app store...', 'info');
+            setTimeout(() => {
+                showNotification('SafeTourism app download started!', 'success');
+            }, 1500);
+        }
+
+        function trackLocation() {
+            showNotification('📍 Enabling live location tracking...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Location tracking activated', 'success');
+            }, 1500);
+        }
+
+        function shareLocation() {
+            showNotification('📍 Sharing live location with emergency contacts...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Location shared successfully', 'success');
+            }, 1500);
+        }
+
+        function broadcastAlert() {
+            showNotification('📢 Broadcasting safety alert to all tourists in the area...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Alert broadcasted to 2,847 tourists', 'success');
+            }, 2000);
+        }
+
+        function generateReport() {
+            showNotification('📊 Generating comprehensive safety report...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Report generated and sent to your email', 'success');
+            }, 2000);
+        }
+
+        function loginAs(type) {
+            const messages = {
+                tourist: 'Redirecting to tourist portal...',
+                police: 'Accessing police dashboard...',
+                tourism: 'Loading tourism department interface...'
+            };
+            
+            showNotification(messages[type], 'info');
+            
+            setTimeout(() => {
+                if (type === 'tourist') {
+                    showPage('tourist-id');
+                } else {
+                    showPage('dashboard');
+                    switchDashboard(type === 'tourism' ? 'tourism' : 'police');
+                }
+                showNotification(`✅ Logged in as ${type}`, 'success');
+            }, 1500);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            notification.className = `notification ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Live updates
+        function startLiveUpdates() {
+            setInterval(updateLiveStats, 5000);
+        }
+
+        function updateLiveStats() {
+            // Update tourist count
+            const touristCount = document.getElementById('active-tourists');
+            if (touristCount) {
+                const current = parseInt(touristCount.textContent.replace(',', ''));
+                const change = Math.floor(Math.random() * 20) - 10;
+                const newCount = Math.max(2000, current + change);
+                touristCount.textContent = newCount.toLocaleString();
+            }
+            
+            // Update safety score
+            const safetyScore = document.getElementById('safety-score');
+            if (safetyScore) {
+                const current = parseFloat(safetyScore.textContent.replace('%', ''));
+                const change = (Math.random() - 0.5) * 2;
+                const newScore = Math.max(90, Math.min(99, current + change));
+                safetyScore.textContent = newScore.toFixed(1) + '%';
+            }
+            
+            // Update response time
+            const responseTime = document.getElementById('response-time');
+            if (responseTime) {
+                const times = ['1.8min', '2.1min', '2.3min', '2.5min', '1.9min', '2.2min'];
+                responseTime.textContent = times[Math.floor(Math.random() * times.length)];
+            }
+        }
+
+        // Feature detail functions
+        function showFeatureDetail(feature) {
+            const details = {
+                blockchain: 'Blockchain Tourist ID uses advanced cryptographic techniques to create tamper-proof digital identities. Each ID is unique, time-bound, and verified across multiple nodes for maximum security.',
+                ai: 'Our AI system analyzes movement patterns, behavior anomalies, and environmental factors to predict and prevent potential safety issues before they occur.',
+                geofencing: 'Virtual boundaries around high-risk areas trigger automatic alerts when tourists enter. GPS tracking ensures precise location monitoring.',
+                emergency: 'One-touch emergency activation sends location, medical info, and emergency contacts to nearest response teams within seconds.',
+                iot: 'Smart wearables and IoT devices provide continuous monitoring in remote areas where cellular coverage may be limited.',
+                multilingual: 'Full support for Hindi, English, Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi, Punjabi, Odia, and Urdu.'
+            };
+            
+            showNotification(details[feature] || 'Feature details loading...', 'info');
+        }
+
+        // Additional interactive functions
+        function respondToEmergency(id) {
+            showNotification(`🚨 Responding to emergency ${id}. Dispatching nearest unit...`, 'info');
+            setTimeout(() => {
+                showNotification(`✅ Emergency response team en route to incident ${id}`, 'success');
+            }, 2000);
+        }
+
+        function deployTeam() {
+            showNotification('👮 Deploying emergency response team...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Response team deployed successfully', 'success');
+            }, 1500);
+        }
+
+        function generateEFIR() {
+            showNotification('📝 Generating Electronic FIR...', 'info');
+            setTimeout(() => {
+                showNotification('✅ E-FIR generated with ID: FIR-2024-' + Math.floor(Math.random() * 1000), 'success');
+            }, 2000);
+        }
+
+        function downloadID() {
+            showNotification('📱 Downloading Digital ID to your device...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Digital ID saved to your phone', 'success');
+            }, 1500);
+        }
+
+        function emailID() {
+            showNotification('📧 Sending Digital ID copy to your email...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Digital ID sent to your registered email', 'success');
+            }, 1500);
+        }
+
+        // Initialize tooltips and other interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to interactive cards
+            const cards = document.querySelectorAll('.interactive-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ef13a0e2a79380',t:'MTc1Nzg0NDQzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

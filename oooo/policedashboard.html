@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Command Dashboard - Real-time Operations Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'police-blue': '#1e40af',
+                        'emergency-red': '#dc2626',
+                        'warning-orange': '#f59e0b',
+                        'success-green': '#059669',
+                        'patrol-purple': '#7c3aed'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .dashboard-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #1e40af;
+        }
+        
+        .map-container {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .incident-marker {
+            position: absolute;
+            font-size: 18px;
+            animation: pulse 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .incident-marker:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        .patrol-marker {
+            position: absolute;
+            font-size: 16px;
+            animation: bounce 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        
+        .emergency-blink {
+            animation: blink 1s ease-in-out infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { background-color: #dc2626; }
+            50% { background-color: #ef4444; }
+        }
+        
+        .priority-high {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+        
+        .priority-medium {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+        
+        .priority-low {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            border-left: 4px solid #059669;
+            color: #065f46;
+        }
+        
+        .status-active {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+        }
+        
+        .status-responding {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+        
+        .status-available {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #065f46;
+        }
+        
+        .status-offline {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            color: #6b7280;
+        }
+        
+        .alert-banner {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 2px solid #dc2626;
+            animation: alertPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes alertPulse {
+            0%, 100% { border-color: #dc2626; }
+            50% { border-color: #ef4444; }
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        }
+        
+        .radio-active {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 2px solid #059669;
+        }
+        
+        /* Incident marker positions */
+        .incident-1 { top: 20%; left: 25%; }
+        .incident-2 { top: 60%; left: 15%; }
+        .incident-3 { top: 40%; left: 70%; }
+        .incident-4 { top: 80%; left: 55%; }
+        .incident-5 { top: 15%; left: 60%; }
+        
+        /* Patrol marker positions */
+        .patrol-1 { top: 30%; left: 35%; }
+        .patrol-2 { top: 70%; left: 40%; }
+        .patrol-3 { top: 50%; left: 20%; }
+        .patrol-4 { top: 25%; left: 75%; }
+        .patrol-5 { top: 85%; left: 30%; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-gray-50 to-blue-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-police-blue shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                            <span class="text-xl">👮‍♂️</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-white">Police Command Dashboard</h1>
+                            <p class="text-sm text-blue-200">Real-time Operations Center</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-white text-right">
+                        <div class="text-sm font-bold" id="currentTime">12:45 PM</div>
+                        <div class="text-xs text-blue-200">Delhi Police HQ</div>
+                    </div>
+                    <button onclick="showEmergencyDispatch()" class="emergency-blink text-white px-4 py-2 rounded-lg font-bold">
+                        🚨 EMERGENCY
+                    </button>
+                    <button onclick="showOfficerProfile()" class="bg-white text-police-blue px-4 py-2 rounded-lg font-bold hover:bg-gray-100 transition-all">
+                        👤 Officer Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Emergency Alert Banner -->
+    <div class="alert-banner mx-4 mt-4 p-4 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🚨</span>
+                <div>
+                    <h3 class="font-bold text-red-800">ACTIVE EMERGENCY</h3>
+                    <p class="text-sm text-red-700">Armed robbery in progress - Connaught Place. Units 12, 15, 18 responding.</p>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <button onclick="viewEmergencyDetails()" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-700 transition-all">
+                    View Details
+                </button>
+                <button onclick="dismissAlert()" class="bg-gray-500 text-white px-3 py-2 rounded-lg hover:bg-gray-600 transition-all">
+                    ✕
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Quick Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-red-600">3</div>
+                <div class="text-xs text-gray-600">Active Emergencies</div>
+            </div>
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-blue-600">24</div>
+                <div class="text-xs text-gray-600">Units on Patrol</div>
+            </div>
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-green-600">18</div>
+                <div class="text-xs text-gray-600">Available Units</div>
+            </div>
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-orange-600">12</div>
+                <div class="text-xs text-gray-600">Pending Cases</div>
+            </div>
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-purple-600">156</div>
+                <div class="text-xs text-gray-600">Today's Calls</div>
+            </div>
+            <div class="stats-card p-4 rounded-xl text-center">
+                <div class="text-2xl font-bold text-indigo-600">4.2m</div>
+                <div class="text-xs text-gray-600">Avg Response</div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Live Map Section -->
+            <div class="lg:col-span-2">
+                <div class="dashboard-card bg-white rounded-2xl shadow-xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">🗺️ Live Operations Map</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="refreshMap()" class="bg-blue-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-blue-600 transition-all">
+                                🔄 Refresh
+                            </button>
+                            <button onclick="toggleMapView()" class="bg-gray-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-gray-600 transition-all">
+                                🛰️ Satellite
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Map -->
+                    <div class="map-container rounded-xl h-96 p-4 mb-4 relative">
+                        <div class="text-center text-gray-600 mb-4">
+                            <h3 class="font-semibold">Delhi Police Jurisdiction</h3>
+                            <p class="text-sm">Real-time incident and patrol tracking</p>
+                        </div>
+                        
+                        <!-- Emergency Incidents -->
+                        <div class="incident-marker incident-1" onclick="showIncidentDetails('INC001')" title="Armed Robbery - High Priority">🚨</div>
+                        <div class="incident-marker incident-2" onclick="showIncidentDetails('INC002')" title="Traffic Accident - Medium Priority">🚗</div>
+                        <div class="incident-marker incident-3" onclick="showIncidentDetails('INC003')" title="Domestic Dispute - Medium Priority">🏠</div>
+                        <div class="incident-marker incident-4" onclick="showIncidentDetails('INC004')" title="Theft Report - Low Priority">🎒</div>
+                        <div class="incident-marker incident-5" onclick="showIncidentDetails('INC005')" title="Medical Emergency - High Priority">🚑</div>
+                        
+                        <!-- Patrol Units -->
+                        <div class="patrol-marker patrol-1" onclick="showPatrolDetails('UNIT12')" title="Unit 12 - Responding">👮‍♂️</div>
+                        <div class="patrol-marker patrol-2" onclick="showPatrolDetails('UNIT15')" title="Unit 15 - Available">👮‍♀️</div>
+                        <div class="patrol-marker patrol-3" onclick="showPatrolDetails('UNIT18')" title="Unit 18 - On Patrol">🚔</div>
+                        <div class="patrol-marker patrol-4" onclick="showPatrolDetails('UNIT21')" title="Unit 21 - Traffic Stop">🚓</div>
+                        <div class="patrol-marker patrol-5" onclick="showPatrolDetails('UNIT07')" title="Unit 07 - Available">👮‍♂️</div>
+                        
+                        <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span>🚨</span>
+                                    <span>Emergency (5)</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span>👮‍♂️</span>
+                                    <span>Patrol Units (24)</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span>🔴</span>
+                                    <span>Live Updates</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Controls -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="filterIncidents('emergency')" class="bg-red-500 text-white p-2 rounded-lg text-sm font-bold hover:bg-red-600 transition-all">
+                            🚨 Emergencies
+                        </button>
+                        <button onclick="filterIncidents('traffic')" class="bg-orange-500 text-white p-2 rounded-lg text-sm font-bold hover:bg-orange-600 transition-all">
+                            🚗 Traffic
+                        </button>
+                        <button onclick="filterIncidents('crime')" class="bg-purple-500 text-white p-2 rounded-lg text-sm font-bold hover:bg-purple-600 transition-all">
+                            🔍 Crime
+                        </button>
+                        <button onclick="showAllUnits()" class="bg-blue-500 text-white p-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition-all">
+                            👮‍♂️ All Units
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="space-y-6">
+                <!-- Active Incidents -->
+                <div class="dashboard-card bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">🚨 Active Incidents</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="priority-high p-3 rounded-lg">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-sm">INC001 - Armed Robbery</h4>
+                                <span class="text-xs bg-red-600 text-white px-2 py-1 rounded">HIGH</span>
+                            </div>
+                            <p class="text-xs mb-2">Connaught Place, Block A</p>
+                            <div class="flex justify-between text-xs">
+                                <span>Units: 12, 15, 18</span>
+                                <span>ETA: 2 min</span>
+                            </div>
+                        </div>
+                        
+                        <div class="priority-medium p-3 rounded-lg">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-sm">INC002 - Traffic Accident</h4>
+                                <span class="text-xs bg-orange-600 text-white px-2 py-1 rounded">MED</span>
+                            </div>
+                            <p class="text-xs mb-2">India Gate Circle</p>
+                            <div class="flex justify-between text-xs">
+                                <span>Unit: 21</span>
+                                <span>On Scene</span>
+                            </div>
+                        </div>
+                        
+                        <div class="priority-low p-3 rounded-lg">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-sm">INC004 - Theft Report</h4>
+                                <span class="text-xs bg-green-600 text-white px-2 py-1 rounded">LOW</span>
+                            </div>
+                            <p class="text-xs mb-2">Khan Market</p>
+                            <div class="flex justify-between text-xs">
+                                <span>Assigned: Unit 07</span>
+                                <span>Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="viewAllIncidents()" class="w-full mt-4 bg-gray-500 text-white py-2 rounded-lg text-sm font-bold hover:bg-gray-600 transition-all">
+                        View All Incidents (12)
+                    </button>
+                </div>
+
+                <!-- Patrol Status -->
+                <div class="dashboard-card bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">👮‍♂️ Patrol Status</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div class="flex items-center space-x-2">
+                                <span class="status-responding px-2 py-1 rounded text-xs font-bold">Unit 12</span>
+                                <span class="text-sm">Officer Singh</span>
+                            </div>
+                            <span class="text-xs text-gray-600">Responding</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div class="flex items-center space-x-2">
+                                <span class="status-available px-2 py-1 rounded text-xs font-bold">Unit 15</span>
+                                <span class="text-sm">Officer Sharma</span>
+                            </div>
+                            <span class="text-xs text-gray-600">Available</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div class="flex items-center space-x-2">
+                                <span class="status-active px-2 py-1 rounded text-xs font-bold">Unit 18</span>
+                                <span class="text-sm">Officer Kumar</span>
+                            </div>
+                            <span class="text-xs text-gray-600">On Patrol</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div class="flex items-center space-x-2">
+                                <span class="status-active px-2 py-1 rounded text-xs font-bold">Unit 21</span>
+                                <span class="text-sm">Officer Gupta</span>
+                            </div>
+                            <span class="text-xs text-gray-600">Traffic Stop</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="viewAllUnits()" class="w-full mt-4 bg-blue-500 text-white py-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition-all">
+                        View All Units (24)
+                    </button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">⚡ Quick Actions</h3>
+                    
+                    <div class="space-y-3">
+                        <button onclick="dispatchUnit()" class="w-full bg-red-500 text-white py-3 rounded-lg font-bold hover:bg-red-600 transition-all">
+                            🚨 Dispatch Emergency Unit
+                        </button>
+                        <button onclick="createIncident()" class="w-full bg-orange-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600 transition-all">
+                            📝 Create New Incident
+                        </button>
+                        <button onclick="broadcastAlert()" class="w-full bg-purple-500 text-white py-3 rounded-lg font-bold hover:bg-purple-600 transition-all">
+                            📢 Broadcast Alert
+                        </button>
+                        <button onclick="requestBackup()" class="w-full bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                            🚔 Request Backup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            <!-- Communication Center -->
+            <div class="dashboard-card bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">📻 Communication Center</h3>
+                
+                <div class="radio-active p-4 rounded-lg mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-green-700">🔊 LIVE RADIO</span>
+                        <span class="text-sm text-green-600">Channel 1 - Main Dispatch</span>
+                    </div>
+                    <p class="text-sm text-gray-700">"Unit 12 to Control, suspect in custody, requesting transport vehicle to Connaught Place location."</p>
+                </div>
+                
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                        <span class="text-sm">Unit 15 - Officer Sharma</span>
+                        <button onclick="contactUnit('15')" class="bg-green-500 text-white px-3 py-1 rounded text-xs hover:bg-green-600 transition-all">
+                            📞 Contact
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                        <span class="text-sm">Unit 18 - Officer Kumar</span>
+                        <button onclick="contactUnit('18')" class="bg-green-500 text-white px-3 py-1 rounded text-xs hover:bg-green-600 transition-all">
+                            📞 Contact
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-2">
+                    <input type="text" placeholder="Send message to all units..." class="flex-1 p-2 border border-gray-300 rounded-lg text-sm">
+                    <button onclick="sendBroadcast()" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition-all">
+                        📤 Send
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics & Reports -->
+            <div class="dashboard-card bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Today's Analytics</h3>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="text-center p-3 bg-red-50 rounded-lg">
+                        <div class="text-xl font-bold text-red-600">23</div>
+                        <div class="text-xs text-gray-600">Emergency Calls</div>
+                    </div>
+                    <div class="text-center p-3 bg-blue-50 rounded-lg">
+                        <div class="text-xl font-bold text-blue-600">89</div>
+                        <div class="text-xs text-gray-600">Non-Emergency</div>
+                    </div>
+                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                        <div class="text-xl font-bold text-green-600">156</div>
+                        <div class="text-xs text-gray-600">Total Incidents</div>
+                    </div>
+                    <div class="text-center p-3 bg-purple-50 rounded-lg">
+                        <div class="text-xl font-bold text-purple-600">4.2m</div>
+                        <div class="text-xs text-gray-600">Avg Response</div>
+                    </div>
+                </div>
+                
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between text-sm">
+                        <span>Crime Reports</span>
+                        <span class="font-bold">34</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span>Traffic Violations</span>
+                        <span class="font-bold">67</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span>Medical Assists</span>
+                        <span class="font-bold">12</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span>Public Safety</span>
+                        <span class="font-bold">43</span>
+                    </div>
+                </div>
+                
+                <button onclick="viewDetailedReports()" class="w-full bg-gray-500 text-white py-2 rounded-lg text-sm font-bold hover:bg-gray-600 transition-all">
+                    📈 View Detailed Reports
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incident Details Modal -->
+    <div id="incidentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800" id="incidentTitle">Incident Details</h3>
+                <button onclick="closeIncidentModal()" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+            </div>
+            
+            <div id="incidentDetails" class="space-y-4 mb-6">
+                <!-- Incident details will be populated here -->
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="assignUnit()" class="flex-1 bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                    👮‍♂️ Assign Unit
+                </button>
+                <button onclick="updateIncident()" class="flex-1 bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600 transition-all">
+                    📝 Update Status
+                </button>
+                <button onclick="closeIncident()" class="bg-red-500 text-white px-4 py-3 rounded-lg font-bold hover:bg-red-600 transition-all">
+                    ✅ Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentIncident = null;
+
+        const incidentData = {
+            'INC001': {
+                id: 'INC001',
+                type: 'Armed Robbery',
+                priority: 'HIGH',
+                location: 'Connaught Place, Block A',
+                time: '12:30 PM',
+                description: 'Armed robbery in progress at jewelry store. Multiple suspects, weapons reported.',
+                status: 'Active',
+                assignedUnits: ['Unit 12', 'Unit 15', 'Unit 18'],
+                reporter: 'Store Owner',
+                contact: '+91-98765-43210'
+            },
+            'INC002': {
+                id: 'INC002',
+                type: 'Traffic Accident',
+                priority: 'MEDIUM',
+                location: 'India Gate Circle',
+                time: '12:15 PM',
+                description: 'Multi-vehicle collision, minor injuries reported. Traffic backup forming.',
+                status: 'Unit On Scene',
+                assignedUnits: ['Unit 21'],
+                reporter: 'Witness',
+                contact: '+91-98765-43211'
+            },
+            'INC003': {
+                id: 'INC003',
+                type: 'Domestic Dispute',
+                priority: 'MEDIUM',
+                location: 'Lajpat Nagar, Sector 2',
+                time: '11:45 AM',
+                description: 'Domestic violence complaint, female caller requesting assistance.',
+                status: 'Responding',
+                assignedUnits: ['Unit 09'],
+                reporter: 'Victim',
+                contact: 'Protected'
+            }
+        };
+
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        function showIncidentDetails(incidentId) {
+            const incident = incidentData[incidentId];
+            if (!incident) return;
+            
+            currentIncident = incident;
+            
+            document.getElementById('incidentTitle').textContent = `${incident.id} - ${incident.type}`;
+            
+            const details = document.getElementById('incidentDetails');
+            details.innerHTML = `
+                <div class="priority-${incident.priority.toLowerCase()} p-4 rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold mb-2">Incident Information</h4>
+                            <div class="space-y-1 text-sm">
+                                <div><strong>ID:</strong> ${incident.id}</div>
+                                <div><strong>Type:</strong> ${incident.type}</div>
+                                <div><strong>Priority:</strong> ${incident.priority}</div>
+                                <div><strong>Time:</strong> ${incident.time}</div>
+                                <div><strong>Status:</strong> ${incident.status}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">Location & Contact</h4>
+                            <div class="space-y-1 text-sm">
+                                <div><strong>Location:</strong> ${incident.location}</div>
+                                <div><strong>Reporter:</strong> ${incident.reporter}</div>
+                                <div><strong>Contact:</strong> ${incident.contact}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h4 class="font-semibold mb-2">Description</h4>
+                    <p class="text-sm text-gray-700">${incident.description}</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold mb-2">Assigned Units</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${incident.assignedUnits.map(unit => 
+                            `<span class="status-active px-3 py-1 rounded-full text-sm font-bold">${unit}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('incidentModal').classList.remove('hidden');
+            document.getElementById('incidentModal').classList.add('flex');
+        }
+
+        function closeIncidentModal() {
+            document.getElementById('incidentModal').classList.add('hidden');
+            document.getElementById('incidentModal').classList.remove('flex');
+        }
+
+        function showPatrolDetails(unitId) {
+            alert(`👮‍♂️ ${unitId} Details:\n\nOfficer: Singh, Rajesh\nBadge: 12345\nVehicle: PCR-DL-01-AB-1234\nStatus: Responding to INC001\nLocation: En route to Connaught Place\nETA: 2 minutes\n\nLast Update: Just now`);
+        }
+
+        function showEmergencyDispatch() {
+            alert('🚨 EMERGENCY DISPATCH SYSTEM\n\nSelect Emergency Type:\n• Armed Robbery/Violence\n• Medical Emergency\n• Fire Emergency\n• Traffic Accident\n• Officer Down\n• Public Safety Threat\n\nAll available units will be notified immediately.');
+        }
+
+        function viewEmergencyDetails() {
+            showIncidentDetails('INC001');
+        }
+
+        function dismissAlert() {
+            const alertBanner = document.querySelector('.alert-banner');
+            alertBanner.style.display = 'none';
+        }
+
+        function refreshMap() {
+            alert('🔄 Refreshing map data...\n\n• Updated incident locations\n• Current patrol positions\n• Traffic conditions\n• Emergency routes\n\nMap data refreshed successfully.');
+        }
+
+        function toggleMapView() {
+            alert('🛰️ Switching to satellite view...\n\nMap view options:\n• Street Map (Current)\n• Satellite View\n• Hybrid View\n• Traffic Overlay\n• Crime Heat Map');
+        }
+
+        function filterIncidents(type) {
+            alert(`🔍 Filtering incidents by: ${type.toUpperCase()}\n\nShowing only ${type} related incidents on the map. Use "Show All" to reset filters.`);
+        }
+
+        function showAllUnits() {
+            alert('👮‍♂️ ALL PATROL UNITS\n\n• 24 Total Units\n• 18 Available\n• 6 Responding\n• 3 On Break\n• 2 Off Duty\n\nClick on any unit marker for detailed information.');
+        }
+
+        function dispatchUnit() {
+            alert('🚨 EMERGENCY DISPATCH\n\nSelect incident type and location:\n\n1. Enter incident details\n2. Select priority level\n3. Choose available units\n4. Dispatch immediately\n\nNearest available units will be automatically suggested.');
+        }
+
+        function createIncident() {
+            alert('📝 CREATE NEW INCIDENT\n\nIncident Report Form:\n• Incident Type\n• Location\n• Priority Level\n• Description\n• Reporter Information\n• Contact Details\n\nIncident will be logged and assigned automatically.');
+        }
+
+        function broadcastAlert() {
+            alert('📢 BROADCAST ALERT\n\nAlert Types:\n• BOLO (Be On Lookout)\n• Weather Warning\n• Traffic Advisory\n• Security Alert\n• Public Safety Notice\n\nMessage will be sent to all units and relevant departments.');
+        }
+
+        function requestBackup() {
+            alert('🚔 REQUEST BACKUP\n\nBackup Request Options:\n• Additional Patrol Units\n• Specialized Units (SWAT, K-9)\n• Traffic Control\n• Medical Support\n• Fire Department\n\nSelect type and urgency level for immediate dispatch.');
+        }
+
+        function contactUnit(unitNumber) {
+            alert(`📞 Contacting Unit ${unitNumber}...\n\nCommunication Options:\n• Radio Call\n• Text Message\n• Emergency Alert\n• Status Update Request\n\nEstablishing radio contact...`);
+        }
+
+        function sendBroadcast() {
+            const messageInput = document.querySelector('input[placeholder="Send message to all units..."]');
+            const message = messageInput.value.trim();
+            
+            if (message) {
+                alert(`📤 Broadcasting message to all units:\n\n"${message}"\n\nMessage sent to 24 active units.\nDelivery confirmation will be provided.`);
+                messageInput.value = '';
+            } else {
+                alert('Please enter a message to broadcast.');
+            }
+        }
+
+        function viewAllIncidents() {
+            alert('📋 ALL ACTIVE INCIDENTS\n\n• 3 High Priority\n• 5 Medium Priority\n• 4 Low Priority\n• 12 Total Active\n• 45 Resolved Today\n\nClick on any incident for detailed information and management options.');
+        }
+
+        function viewAllUnits() {
+            alert('👮‍♂️ ALL PATROL UNITS STATUS\n\nAvailable (18):\nUnits 07, 09, 11, 13, 14, 16, 17, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30\n\nResponding (6):\nUnits 12, 15, 18, 21, 08, 10\n\nReal-time GPS tracking active for all units.');
+        }
+
+        function viewDetailedReports() {
+            alert('📈 DETAILED ANALYTICS REPORT\n\n• Crime Statistics\n• Response Time Analysis\n• Unit Performance Metrics\n• Geographic Crime Patterns\n• Trend Analysis\n• Resource Utilization\n\nGenerate custom reports by date range, incident type, or location.');
+        }
+
+        function assignUnit() {
+            if (currentIncident) {
+                alert(`👮‍♂️ Assigning unit to ${currentIncident.id}\n\nAvailable Units:\n• Unit 07 - 0.8 km away\n• Unit 09 - 1.2 km away\n• Unit 11 - 1.5 km away\n\nSelect unit and confirm assignment.`);
+            }
+        }
+
+        function updateIncident() {
+            if (currentIncident) {
+                alert(`📝 Updating ${currentIncident.id} status\n\nStatus Options:\n• In Progress\n• Unit On Scene\n• Under Investigation\n• Resolved\n• Requires Follow-up\n\nAdd notes and update priority if needed.`);
+            }
+        }
+
+        function closeIncident() {
+            if (currentIncident) {
+                alert(`✅ Closing ${currentIncident.id}\n\nIncident Resolution:\n• Case closed successfully\n• Report filed\n• Units released\n• Follow-up scheduled if needed\n\nIncident will be archived.`);
+                closeIncidentModal();
+            }
+        }
+
+        function showOfficerProfile() {
+            alert('👤 OFFICER LOGIN\n\nOfficer: Inspector Rajesh Kumar\nBadge: 12345\nRank: Inspector\nDivision: Central Delhi\nShift: Day Shift (8 AM - 8 PM)\nStatus: On Duty\n\nAccess Level: Command Dashboard\nLast Login: Today 8:00 AM');
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update incident markers animation
+                const markers = document.querySelectorAll('.incident-marker');
+                markers.forEach(marker => {
+                    if (Math.random() > 0.8) {
+                        marker.style.animation = 'none';
+                        setTimeout(() => {
+                            marker.style.animation = 'pulse 2s ease-in-out infinite';
+                        }, 100);
+                    }
+                });
+            }, 10000);
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('incidentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeIncidentModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9805b7bd50bacd03',t:'MTc1ODA4MTg0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

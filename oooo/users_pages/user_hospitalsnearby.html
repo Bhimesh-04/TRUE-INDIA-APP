@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Assistance & Nearby Hospitals - Travel Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medical-red': '#dc2626',
+                        'medical-green': '#16a34a',
+                        'medical-blue': '#2563eb',
+                        'medical-orange': '#ea580c'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .medical-card {
+            transition: all 0.3s ease;
+        }
+        
+        .medical-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .emergency-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tutorial-step {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-left: 4px solid #dc2626;
+        }
+        
+        .hospital-marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            position: absolute;
+            animation: markerPulse 3s infinite;
+        }
+        
+        @keyframes markerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .hospital-marker.red { background: #dc2626; }
+        .hospital-marker.green { background: #16a34a; }
+        
+        .map-container {
+            background: linear-gradient(135deg, #e0f2fe, #b3e5fc);
+            position: relative;
+            border: 2px solid #0284c7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .emergency-banner {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            animation: emergencyBlink 3s infinite;
+        }
+        
+        @keyframes emergencyBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tutorial-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tutorial-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            margin: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: #dc2626;
+        }
+        
+        .availability-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .available { background: #16a34a; }
+        .busy { background: #ea580c; }
+        .closed { background: #dc2626; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-red-50 via-white to-blue-50 min-h-screen">
+    <!-- Emergency Banner -->
+    <div class="emergency-banner text-center py-3 emergency-pulse">
+        <div class="flex items-center justify-center space-x-4">
+            <span class="text-2xl">🚨</span>
+            <span class="font-bold">EMERGENCY HOTLINE: 108 | AMBULANCE: 102 | POLICE: 100</span>
+            <span class="text-2xl">🚨</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='/oooo/userdashboard.html'" class="text-medical-red hover:text-red-700 transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl">🏥</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-medical-red">Medical Assistance</h1>
+                            <span class="text-sm text-gray-500">Emergency help & nearby facilities</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="bg-medical-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all emergency-pulse">
+                        🚑 Call Ambulance
+                    </button>
+                    <button class="bg-medical-blue text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all">
+                        📍 Find Nearest Hospital
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <button class="bg-medical-red text-white p-4 rounded-xl hover:bg-red-700 transition-all text-center">
+                <div class="text-3xl mb-2">🚑</div>
+                <div class="font-bold">Emergency</div>
+                <div class="text-sm">Call 108</div>
+            </button>
+            <button class="bg-medical-blue text-white p-4 rounded-xl hover:bg-blue-700 transition-all text-center">
+                <div class="text-3xl mb-2">🏥</div>
+                <div class="font-bold">Hospitals</div>
+                <div class="text-sm">Find nearby</div>
+            </button>
+            <button class="bg-medical-green text-white p-4 rounded-xl hover:bg-green-700 transition-all text-center">
+                <div class="text-3xl mb-2">💊</div>
+                <div class="font-bold">Pharmacy</div>
+                <div class="text-sm">24/7 available</div>
+            </button>
+            <button class="bg-medical-orange text-white p-4 rounded-xl hover:bg-orange-700 transition-all text-center">
+                <div class="text-3xl mb-2">🩹</div>
+                <div class="font-bold">First Aid</div>
+                <div class="text-sm">Learn basics</div>
+            </button>
+        </div>
+
+        <!-- Interactive Medical Facilities Map -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <h2 class="text-2xl font-bold text-medical-blue mb-6 flex items-center">
+                <span class="text-3xl mr-3">🗺️</span>
+                Medical Facilities Map - Hyderabad
+            </h2>
+            
+            <div class="map-container h-96 relative">
+                <!-- Map Background -->
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-100 to-green-100 rounded-2xl">
+                    <!-- City Areas -->
+                    <div class="absolute top-4 left-4 bg-white/80 rounded-lg p-2 text-xs font-bold text-gray-700">
+                        🏙️ Hyderabad Medical Map
+                    </div>
+                    
+                    <!-- Hospital Markers -->
+                    <!-- Apollo Hospital - Banjara Hills -->
+                    <div class="absolute top-1/3 left-1/4 group cursor-pointer" onclick="showHospitalInfo('apollo')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-8 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 Apollo Hospital
+                        </div>
+                    </div>
+                    
+                    <!-- Yashoda Hospital - Somajiguda -->
+                    <div class="absolute top-1/4 left-1/3 group cursor-pointer" onclick="showHospitalInfo('yashoda')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-8 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 Yashoda Hospital
+                        </div>
+                    </div>
+                    
+                    <!-- Continental Hospital - Gachibowli -->
+                    <div class="absolute bottom-1/4 right-1/4 group cursor-pointer" onclick="showHospitalInfo('continental')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-12 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 Continental Hospital
+                        </div>
+                    </div>
+                    
+                    <!-- KIMS Hospital - Secunderabad -->
+                    <div class="absolute top-1/5 right-1/3 group cursor-pointer" onclick="showHospitalInfo('kims')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-8 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 KIMS Hospital
+                        </div>
+                    </div>
+                    
+                    <!-- Gandhi Hospital - Secunderabad -->
+                    <div class="absolute top-1/6 right-1/4 group cursor-pointer" onclick="showHospitalInfo('gandhi')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-8 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 Gandhi Hospital
+                        </div>
+                    </div>
+                    
+                    <!-- Osmania General Hospital - Afzalgunj -->
+                    <div class="absolute bottom-1/3 left-1/2 group cursor-pointer" onclick="showHospitalInfo('osmania')">
+                        <div class="hospital-marker red"></div>
+                        <div class="absolute -top-8 -left-10 bg-red-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            🏥 Osmania General
+                        </div>
+                    </div>
+                    
+                    <!-- Pharmacy Markers -->
+                    <!-- Apollo Pharmacy -->
+                    <div class="absolute top-1/3 left-1/4 mt-6 ml-6 group cursor-pointer" onclick="showPharmacyInfo('apollo-pharmacy')">
+                        <div class="hospital-marker green"></div>
+                        <div class="absolute -top-8 -left-8 bg-green-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            💊 Apollo Pharmacy
+                        </div>
+                    </div>
+                    
+                    <!-- MedPlus -->
+                    <div class="absolute top-2/5 left-1/5 group cursor-pointer" onclick="showPharmacyInfo('medplus')">
+                        <div class="hospital-marker green"></div>
+                        <div class="absolute -top-8 -left-6 bg-green-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            💊 MedPlus
+                        </div>
+                    </div>
+                    
+                    <!-- 24/7 Medical Store -->
+                    <div class="absolute top-1/5 right-1/3 mt-6 mr-6 group cursor-pointer" onclick="showPharmacyInfo('24x7-medical')">
+                        <div class="hospital-marker green"></div>
+                        <div class="absolute -top-8 -left-10 bg-green-600 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap">
+                            💊 24/7 Medical
+                        </div>
+                    </div>
+                    
+                    <!-- Area Labels -->
+                    <div class="absolute top-1/6 left-1/6 text-xs font-bold text-gray-600 bg-white/70 px-2 py-1 rounded">
+                        Banjara Hills
+                    </div>
+                    <div class="absolute top-1/8 right-1/5 text-xs font-bold text-gray-600 bg-white/70 px-2 py-1 rounded">
+                        Secunderabad
+                    </div>
+                    <div class="absolute bottom-1/6 right-1/6 text-xs font-bold text-gray-600 bg-white/70 px-2 py-1 rounded">
+                        Gachibowli
+                    </div>
+                    <div class="absolute bottom-1/4 left-1/3 text-xs font-bold text-gray-600 bg-white/70 px-2 py-1 rounded">
+                        Old City
+                    </div>
+                    
+                    <!-- Your Location -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        <div class="w-6 h-6 bg-blue-500 rounded-full border-4 border-white shadow-lg animate-pulse flex items-center justify-center">
+                            <div class="w-2 h-2 bg-white rounded-full"></div>
+                        </div>
+                        <div class="absolute -bottom-6 -left-8 text-xs font-bold text-blue-600 bg-white px-2 py-1 rounded shadow">
+                            📍 You are here
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Map Legend -->
+                <div class="absolute bottom-4 left-4 bg-white/90 rounded-lg p-3 text-xs">
+                    <div class="font-bold mb-2">Legend:</div>
+                    <div class="flex items-center space-x-2 mb-1">
+                        <div class="w-3 h-3 bg-red-600 rounded-full"></div>
+                        <span>Hospitals</span>
+                    </div>
+                    <div class="flex items-center space-x-2 mb-1">
+                        <div class="w-3 h-3 bg-green-600 rounded-full"></div>
+                        <span>Pharmacies</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <span>Your Location</span>
+                    </div>
+                </div>
+                
+                <!-- Distance Info -->
+                <div class="absolute bottom-4 right-4 bg-white/90 rounded-lg p-3 text-xs">
+                    <div class="font-bold mb-2">Nearest Facilities:</div>
+                    <div class="space-y-1">
+                        <div>🏥 Yashoda Hospital - 1.8 km</div>
+                        <div>💊 Apollo Pharmacy - 0.8 km</div>
+                        <div>🚑 Emergency: Call 108</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Controls -->
+            <div class="flex justify-center mt-4 space-x-4">
+                <button class="bg-medical-blue text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all text-sm">
+                    🎯 Find Nearest Hospital
+                </button>
+                <button class="bg-medical-green text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-all text-sm">
+                    💊 Find Nearest Pharmacy
+                </button>
+                <button class="bg-medical-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all text-sm">
+                    🚑 Call Emergency
+                </button>
+            </div>
+        </div>
+
+
+
+        <!-- First Aid Tutorials -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <h2 class="text-2xl font-bold text-medical-red mb-6 flex items-center">
+                <span class="text-3xl mr-3">🩹</span>
+                Emergency First Aid Tutorials
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Hand Cut Tutorial -->
+                <div class="medical-card bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('handcut')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-red">✋ Hand Cut</h3>
+                        <span class="text-2xl">🩸</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Learn how to treat cuts and wounds properly</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Burns Tutorial -->
+                <div class="medical-card bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('burns')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-orange">🔥 Burns</h3>
+                        <span class="text-2xl">🧯</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Immediate care for burn injuries</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Choking Tutorial -->
+                <div class="medical-card bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('choking')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-blue">🫁 Choking</h3>
+                        <span class="text-2xl">😵</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Heimlich maneuver and choking response</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Sprain Tutorial -->
+                <div class="medical-card bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('sprain')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-purple-600">🦵 Sprains</h3>
+                        <span class="text-2xl">🏃‍♂️</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">RICE method for sprains and strains</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Food Poisoning -->
+                <div class="medical-card bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('foodpoisoning')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-green-600">🤢 Food Poisoning</h3>
+                        <span class="text-2xl">🍽️</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Handle stomach upset from contaminated food</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Dehydration -->
+                <div class="medical-card bg-gradient-to-br from-cyan-50 to-cyan-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('dehydration')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-cyan-600">💧 Dehydration</h3>
+                        <span class="text-2xl">🥵</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Recognize and treat fluid loss</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Motion Sickness -->
+                <div class="medical-card bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('motionsickness')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-indigo-600">🚗 Motion Sickness</h3>
+                        <span class="text-2xl">🤮</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Prevent and manage travel nausea</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Sunburn -->
+                <div class="medical-card bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('sunburn')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-yellow-600">☀️ Sunburn</h3>
+                        <span class="text-2xl">🧴</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Treat overexposure to UV rays</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Insect Bites -->
+                <div class="medical-card bg-gradient-to-br from-lime-50 to-lime-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('insectbites')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-lime-600">🦟 Insect Bites</h3>
+                        <span class="text-2xl">🐛</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Handle mosquito, bee, and spider bites</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Altitude Sickness -->
+                <div class="medical-card bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('altitude')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-slate-600">🏔️ Altitude Sickness</h3>
+                        <span class="text-2xl">⛰️</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Manage high altitude symptoms</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Heat Exhaustion -->
+                <div class="medical-card bg-gradient-to-br from-red-50 to-orange-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('heatexhaustion')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-red-600">🌡️ Heat Exhaustion</h3>
+                        <span class="text-2xl">🥵</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Cool down overheated body</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Nosebleed -->
+                <div class="medical-card bg-gradient-to-br from-pink-50 to-pink-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('nosebleed')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-pink-600">👃 Nosebleed</h3>
+                        <span class="text-2xl">🩸</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Stop nosebleeds quickly and safely</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Allergic Reaction -->
+                <div class="medical-card bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('allergy')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-amber-600">🤧 Allergic Reaction</h3>
+                        <span class="text-2xl">😷</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Recognize and respond to allergic reactions</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Jet Lag -->
+                <div class="medical-card bg-gradient-to-br from-violet-50 to-violet-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('jetlag')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-violet-600">✈️ Jet Lag</h3>
+                        <span class="text-2xl">😴</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Adjust to new time zones</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Diarrhea -->
+                <div class="medical-card bg-gradient-to-br from-teal-50 to-teal-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('diarrhea')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-teal-600">🚽 Traveler's Diarrhea</h3>
+                        <span class="text-2xl">💊</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Manage stomach upset while traveling</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Blisters -->
+                <div class="medical-card bg-gradient-to-br from-rose-50 to-rose-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('blisters')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-rose-600">🦶 Blisters</h3>
+                        <span class="text-2xl">👟</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Treat foot blisters from walking</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+
+                <!-- Eye Irritation -->
+                <div class="medical-card bg-gradient-to-br from-sky-50 to-sky-100 rounded-2xl p-4 cursor-pointer" onclick="openTutorial('eyeirritation')">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-sky-600">👁️ Eye Irritation</h3>
+                        <span class="text-2xl">💧</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-3">Handle dust, sand, or foreign objects</p>
+                    <div class="text-xs text-blue-600 font-medium">Click to learn →</div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Nearby Hospitals -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <h2 class="text-2xl font-bold text-medical-red mb-6 flex items-center">
+                <span class="text-3xl mr-3">🏥</span>
+                Nearby Hospitals
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Apollo Hospital -->
+                <div class="medical-card bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-red">Apollo Hospital</h3>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Banjara Hills, 2.3 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-2355-1234</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Multi-specialty, ICU, Trauma</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Yashoda Hospital -->
+                <div class="medical-card bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-blue">Yashoda Hospital</h3>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Somajiguda, 1.8 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-2344-4444</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Cardiac, Neuro, Oncology</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Continental Hospital -->
+                <div class="medical-card bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-green">Continental Hospital</h3>
+                        <div class="availability-dot busy"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Gachibowli, 8.5 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-6700-0000</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Super Specialty, Transplant</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KIMS Hospital -->
+                <div class="medical-card bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-purple-600">KIMS Hospital</h3>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Secunderabad, 5.2 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-4455-6677</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Multi-specialty, Maternity</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gandhi Hospital -->
+                <div class="medical-card bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-medical-orange">Gandhi Hospital</h3>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Secunderabad, 6.1 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-2770-1234</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Government, General Medicine</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Osmania General Hospital -->
+                <div class="medical-card bg-gradient-to-br from-teal-50 to-teal-100 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-teal-600">Osmania General</h3>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span>📍</span>
+                            <span>Afzalgunj, 4.7 km</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>📞</span>
+                            <span>040-2460-1066</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>🕐</span>
+                            <span>24/7 Emergency</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span>⭐</span>
+                            <span>Government, Trauma Center</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-medical-red text-white py-2 rounded-lg text-sm hover:bg-red-700 transition-all">
+                            📞 Call
+                        </button>
+                        <button class="flex-1 bg-medical-blue text-white py-2 rounded-lg text-sm hover:bg-blue-700 transition-all">
+                            🗺️ Directions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nearby Medical Shops -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <h2 class="text-2xl font-bold text-medical-green mb-6 flex items-center">
+                <span class="text-3xl mr-3">💊</span>
+                Nearby Medical Shops & Pharmacies
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Apollo Pharmacy -->
+                <div class="medical-card bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-medical-green">Apollo Pharmacy</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Banjara Hills, 0.8 km</div>
+                        <div>📞 040-2355-9999</div>
+                        <div>🕐 24/7 Open</div>
+                        <div>💊 All medicines, Home delivery</div>
+                    </div>
+                    <button class="w-full bg-medical-green text-white py-1 rounded mt-2 text-xs hover:bg-green-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- MedPlus -->
+                <div class="medical-card bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-medical-blue">MedPlus</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Jubilee Hills, 1.2 km</div>
+                        <div>📞 040-4466-7788</div>
+                        <div>🕐 6 AM - 12 AM</div>
+                        <div>💊 Generic medicines, Wellness</div>
+                    </div>
+                    <button class="w-full bg-medical-blue text-white py-1 rounded mt-2 text-xs hover:bg-blue-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- 24/7 Medical Store -->
+                <div class="medical-card bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-medical-red">24/7 Medical</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Secunderabad, 2.1 km</div>
+                        <div>📞 040-2770-5555</div>
+                        <div>🕐 Always Open</div>
+                        <div>💊 Emergency medicines</div>
+                    </div>
+                    <button class="w-full bg-medical-red text-white py-1 rounded mt-2 text-xs hover:bg-red-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- Wellness Pharmacy -->
+                <div class="medical-card bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-purple-600">Wellness Pharmacy</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Kukatpally, 3.5 km</div>
+                        <div>📞 040-2300-1122</div>
+                        <div>🕐 7 AM - 11 PM</div>
+                        <div>💊 Ayurvedic, Homeopathy</div>
+                    </div>
+                    <button class="w-full bg-purple-600 text-white py-1 rounded mt-2 text-xs hover:bg-purple-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- Care Pharmacy -->
+                <div class="medical-card bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-medical-orange">Care Pharmacy</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 LB Nagar, 4.2 km</div>
+                        <div>📞 040-2424-3333</div>
+                        <div>🕐 8 AM - 10 PM</div>
+                        <div>💊 Surgical items, Baby care</div>
+                    </div>
+                    <button class="w-full bg-medical-orange text-white py-1 rounded mt-2 text-xs hover:bg-orange-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- Hitech Pharmacy -->
+                <div class="medical-card bg-gradient-to-br from-teal-50 to-teal-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-teal-600">Hitech Pharmacy</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Hitech City, 5.8 km</div>
+                        <div>📞 040-2311-4455</div>
+                        <div>🕐 24/7 Open</div>
+                        <div>💊 Online orders, Quick delivery</div>
+                    </div>
+                    <button class="w-full bg-teal-600 text-white py-1 rounded mt-2 text-xs hover:bg-teal-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- City Medical Store -->
+                <div class="medical-card bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-pink-600">City Medical</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Old City, 3.9 km</div>
+                        <div>📞 040-2456-7890</div>
+                        <div>🕐 6 AM - 11 PM</div>
+                        <div>💊 Traditional medicines</div>
+                    </div>
+                    <button class="w-full bg-pink-600 text-white py-1 rounded mt-2 text-xs hover:bg-pink-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+
+                <!-- Uppal Pharmacy -->
+                <div class="medical-card bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-indigo-600">Uppal Pharmacy</h4>
+                        <div class="availability-dot available"></div>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div>📍 Uppal, 7.1 km</div>
+                        <div>📞 040-2404-5566</div>
+                        <div>🕐 7 AM - 10 PM</div>
+                        <div>💊 Diabetic care, Elderly care</div>
+                    </div>
+                    <button class="w-full bg-indigo-600 text-white py-1 rounded mt-2 text-xs hover:bg-indigo-700 transition-all">
+                        📞 Call Now
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="bg-gradient-to-r from-medical-red to-red-600 text-white rounded-3xl p-6 shadow-lg slide-in">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <span class="text-3xl mr-3">📞</span>
+                Emergency Contacts
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-4xl mb-2">🚑</div>
+                    <div class="font-bold text-xl">108</div>
+                    <div class="text-sm opacity-90">Emergency Ambulance</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl mb-2">👮</div>
+                    <div class="font-bold text-xl">100</div>
+                    <div class="text-sm opacity-90">Police Emergency</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl mb-2">🚒</div>
+                    <div class="font-bold text-xl">101</div>
+                    <div class="text-sm opacity-90">Fire Department</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <div class="text-sm opacity-90 mb-2">Additional Emergency Numbers:</div>
+                <div class="flex flex-wrap justify-center gap-4 text-sm">
+                    <span>🏥 Medical Emergency: 102</span>
+                    <span>☎️ Disaster Management: 1070</span>
+                    <span>🆘 Women Helpline: 1091</span>
+                    <span>👶 Child Helpline: 1098</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modals -->
+    <div id="tutorialModal" class="tutorial-modal">
+        <div class="tutorial-modal-content">
+            <button class="close-modal" onclick="closeTutorial()">&times;</button>
+            <div id="tutorialContent">
+                <!-- Tutorial content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tutorial data
+        const tutorials = {
+            handcut: {
+                title: "✋ Hand Cut Treatment",
+                icon: "🩸",
+                color: "red",
+                steps: [
+                    { title: "Step 1: Stop the bleeding", desc: "Apply direct pressure with clean cloth or bandage. Elevate the hand above heart level if possible." },
+                    { title: "Step 2: Clean the wound", desc: "Rinse with clean water. Avoid hydrogen peroxide as it can damage tissue." },
+                    { title: "Step 3: Apply antibiotic", desc: "Use antibiotic ointment if available to prevent infection." },
+                    { title: "Step 4: Cover and protect", desc: "Use sterile bandage, change daily. Keep wound dry and clean." }
+                ],
+                warning: "⚠️ Seek medical help if: Deep cut, won't stop bleeding, signs of infection (redness, swelling, pus)"
+            },
+            burns: {
+                title: "🔥 Burn Treatment",
+                icon: "🧯",
+                color: "orange",
+                steps: [
+                    { title: "Step 1: Cool the burn", desc: "Run cool (not cold) water over burn for 10-15 minutes. Remove from heat source immediately." },
+                    { title: "Step 2: Remove jewelry", desc: "Remove rings, watches before swelling occurs. Don't remove stuck clothing." },
+                    { title: "Step 3: Don't break blisters", desc: "Leave blisters intact to prevent infection. Don't use ice or butter." },
+                    { title: "Step 4: Apply aloe vera", desc: "Use aloe vera gel or cool, moist cloth. Take pain relievers if needed." }
+                ],
+                warning: "⚠️ Emergency if: Large area, face/hands/genitals affected, electrical/chemical burns, or signs of infection"
+            },
+            choking: {
+                title: "🫁 Choking Response",
+                icon: "😵",
+                color: "blue",
+                steps: [
+                    { title: "Step 1: Assess the situation", desc: "Can they speak or cough? If yes, encourage coughing. If no, act immediately." },
+                    { title: "Step 2: Back blows", desc: "Give 5 sharp blows between shoulder blades with heel of hand." },
+                    { title: "Step 3: Heimlich maneuver", desc: "Stand behind, place hands below ribcage, thrust upward and inward." },
+                    { title: "Step 4: Repeat cycle", desc: "Alternate 5 back blows and 5 abdominal thrusts until object dislodges." }
+                ],
+                warning: "⚠️ Call 108 immediately if person becomes unconscious. Begin CPR if trained."
+            },
+            sprain: {
+                title: "🦵 Sprain Treatment (RICE)",
+                icon: "🏃‍♂️",
+                color: "purple",
+                steps: [
+                    { title: "R - Rest", desc: "Stop activity immediately. Avoid putting weight on injured area for 24-48 hours." },
+                    { title: "I - Ice", desc: "Apply ice for 15-20 minutes every 2-3 hours for first 48 hours. Use cloth barrier." },
+                    { title: "C - Compression", desc: "Wrap with elastic bandage, not too tight. Should be snug but not cut circulation." },
+                    { title: "E - Elevation", desc: "Raise injured area above heart level when possible to reduce swelling." }
+                ],
+                warning: "⚠️ See doctor if: Severe pain, numbness, can't bear weight, joint instability"
+            },
+            foodpoisoning: {
+                title: "🤢 Food Poisoning",
+                icon: "🍽️",
+                color: "green",
+                steps: [
+                    { title: "Step 1: Stay hydrated", desc: "Drink clear fluids: water, broth, electrolyte solutions. Avoid dairy and caffeine." },
+                    { title: "Step 2: Rest your stomach", desc: "Stop eating for a few hours. When ready, try bland foods like toast, rice, bananas." },
+                    { title: "Step 3: Replace electrolytes", desc: "Use oral rehydration salts or sports drinks to replace lost minerals." },
+                    { title: "Step 4: Gradual recovery", desc: "Slowly return to normal diet. Avoid spicy, fatty, or dairy foods initially." }
+                ],
+                warning: "⚠️ Seek help if: High fever, severe dehydration, blood in vomit/stool, symptoms persist 3+ days"
+            },
+            dehydration: {
+                title: "💧 Dehydration Treatment",
+                icon: "🥵",
+                color: "cyan",
+                steps: [
+                    { title: "Step 1: Move to shade", desc: "Get out of sun/heat immediately. Remove excess clothing and cool the body." },
+                    { title: "Step 2: Drink fluids slowly", desc: "Sip water or electrolyte drinks. Don't gulp large amounts at once." },
+                    { title: "Step 3: Cool the body", desc: "Apply cool, wet cloths to neck, armpits, groin. Use fan if available." },
+                    { title: "Step 4: Monitor symptoms", desc: "Watch for improvement in 30 minutes. Continue fluid replacement gradually." }
+                ],
+                warning: "⚠️ Emergency if: Confusion, rapid heartbeat, no urination for 8+ hours, fainting"
+            },
+            motionsickness: {
+                title: "🚗 Motion Sickness",
+                icon: "🤮",
+                color: "indigo",
+                steps: [
+                    { title: "Step 1: Fresh air", desc: "Open windows or go outside. Focus on horizon or distant fixed point." },
+                    { title: "Step 2: Ginger remedy", desc: "Chew ginger candy or drink ginger tea. Take motion sickness medication if available." },
+                    { title: "Step 3: Positioning", desc: "Sit in front seat or over wing in plane. Lie down if possible." },
+                    { title: "Step 4: Avoid triggers", desc: "Don't read, use phone, or eat heavy meals. Stay hydrated with small sips." }
+                ],
+                warning: "⚠️ Prevention: Take medication 30-60 minutes before travel, eat light meals, avoid alcohol"
+            },
+            sunburn: {
+                title: "☀️ Sunburn Treatment",
+                icon: "🧴",
+                color: "yellow",
+                steps: [
+                    { title: "Step 1: Cool the skin", desc: "Take cool baths or showers. Apply cool, damp cloths to affected areas." },
+                    { title: "Step 2: Moisturize", desc: "Apply aloe vera gel or moisturizer while skin is damp. Avoid petroleum-based products." },
+                    { title: "Step 3: Stay hydrated", desc: "Drink extra water to prevent dehydration. Sunburn draws fluid to skin surface." },
+                    { title: "Step 4: Pain relief", desc: "Take ibuprofen or aspirin to reduce inflammation and pain. Don't break blisters." }
+                ],
+                warning: "⚠️ Seek help if: Severe blistering, fever, chills, severe pain, signs of infection"
+            },
+            insectbites: {
+                title: "🦟 Insect Bite Treatment",
+                icon: "🐛",
+                color: "lime",
+                steps: [
+                    { title: "Step 1: Remove stinger", desc: "If bee sting, scrape out stinger with credit card. Don't use tweezers." },
+                    { title: "Step 2: Clean the area", desc: "Wash with soap and water. Apply antiseptic to prevent infection." },
+                    { title: "Step 3: Reduce swelling", desc: "Apply ice pack for 10-15 minutes. Elevate area if possible." },
+                    { title: "Step 4: Treat itching", desc: "Use antihistamine cream or oral medication. Avoid scratching to prevent infection." }
+                ],
+                warning: "⚠️ Emergency if: Difficulty breathing, widespread rash, swelling of face/throat, severe allergic reaction"
+            },
+            altitude: {
+                title: "🏔️ Altitude Sickness",
+                icon: "⛰️",
+                color: "slate",
+                steps: [
+                    { title: "Step 1: Descend immediately", desc: "Go to lower altitude as soon as possible. Even 1000-2000 feet helps." },
+                    { title: "Step 2: Rest and hydrate", desc: "Avoid further exertion. Drink water but avoid alcohol and sleeping pills." },
+                    { title: "Step 3: Oxygen if available", desc: "Use supplemental oxygen if accessible. Helps relieve symptoms quickly." },
+                    { title: "Step 4: Monitor symptoms", desc: "Watch for improvement. If symptoms worsen, descend further immediately." }
+                ],
+                warning: "⚠️ Emergency if: Severe headache, vomiting, confusion, difficulty walking, fluid in lungs"
+            },
+            heatexhaustion: {
+                title: "🌡️ Heat Exhaustion",
+                icon: "🥵",
+                color: "red",
+                steps: [
+                    { title: "Step 1: Move to cool area", desc: "Get to air conditioning or shade immediately. Remove excess clothing." },
+                    { title: "Step 2: Cool the body", desc: "Apply ice packs to neck, armpits, groin. Use cool, wet cloths on skin." },
+                    { title: "Step 3: Hydrate carefully", desc: "Sip cool water or sports drinks. Don't drink if nauseous or vomiting." },
+                    { title: "Step 4: Monitor closely", desc: "Watch for improvement in 30 minutes. If not better, seek emergency care." }
+                ],
+                warning: "⚠️ Call 108 if: High body temperature, altered mental state, hot/dry skin, rapid pulse"
+            },
+            nosebleed: {
+                title: "👃 Nosebleed Treatment",
+                icon: "🩸",
+                color: "pink",
+                steps: [
+                    { title: "Step 1: Sit upright", desc: "Lean slightly forward, don't tilt head back. This prevents blood from going down throat." },
+                    { title: "Step 2: Pinch nostrils", desc: "Pinch soft part of nose firmly for 10-15 minutes continuously." },
+                    { title: "Step 3: Apply ice", desc: "Place ice pack on bridge of nose and cheeks to constrict blood vessels." },
+                    { title: "Step 4: Stay calm", desc: "Breathe through mouth. Avoid checking frequently as this restarts bleeding." }
+                ],
+                warning: "⚠️ Seek help if: Bleeding for 20+ minutes, after head injury, frequent nosebleeds, heavy bleeding"
+            },
+            allergy: {
+                title: "🤧 Allergic Reaction",
+                icon: "😷",
+                color: "amber",
+                steps: [
+                    { title: "Step 1: Remove trigger", desc: "Stop exposure to allergen if known. Move away from area or remove substance." },
+                    { title: "Step 2: Check breathing", desc: "Monitor for difficulty breathing or swallowing. These are emergency signs." },
+                    { title: "Step 3: Use EpiPen if available", desc: "Inject into outer thigh if prescribed. Call emergency immediately after use." },
+                    { title: "Step 4: Antihistamine", desc: "Give oral antihistamine for mild reactions. Monitor for worsening symptoms." }
+                ],
+                warning: "⚠️ Emergency signs: Difficulty breathing, swelling of face/throat, rapid pulse, dizziness, widespread rash"
+            },
+            jetlag: {
+                title: "✈️ Jet Lag Management",
+                icon: "😴",
+                color: "violet",
+                steps: [
+                    { title: "Step 1: Adjust sleep schedule", desc: "Start shifting sleep time 3-4 days before travel. Go to bed earlier/later gradually." },
+                    { title: "Step 2: Light exposure", desc: "Seek bright light in morning at destination. Avoid light in evening." },
+                    { title: "Step 3: Stay hydrated", desc: "Drink water before, during, and after flight. Avoid alcohol and excess caffeine." },
+                    { title: "Step 4: Meal timing", desc: "Eat meals at destination time. Fast during flight if arriving in morning." }
+                ],
+                warning: "⚠️ Tips: Melatonin can help reset sleep cycle. Avoid naps longer than 30 minutes first day"
+            },
+            diarrhea: {
+                title: "🚽 Traveler's Diarrhea",
+                icon: "💊",
+                color: "teal",
+                steps: [
+                    { title: "Step 1: Stay hydrated", desc: "Drink oral rehydration salts, clear broths, or electrolyte solutions frequently." },
+                    { title: "Step 2: BRAT diet", desc: "Eat bananas, rice, applesauce, toast. These foods are easy to digest." },
+                    { title: "Step 3: Avoid certain foods", desc: "No dairy, caffeine, alcohol, fatty or spicy foods until recovered." },
+                    { title: "Step 4: Medication if needed", desc: "Anti-diarrheal medication for comfort, but let body clear infection naturally." }
+                ],
+                warning: "⚠️ Seek help if: High fever, blood in stool, severe dehydration, symptoms persist 3+ days"
+            },
+            blisters: {
+                title: "🦶 Blister Treatment",
+                icon: "👟",
+                color: "rose",
+                steps: [
+                    { title: "Step 1: Don't pop small blisters", desc: "Leave intact blisters alone. They protect underlying skin from infection." },
+                    { title: "Step 2: Drain large blisters", desc: "If large and painful, sterilize needle and make small hole at edge." },
+                    { title: "Step 3: Keep area clean", desc: "Wash gently with soap and water. Apply antibiotic ointment." },
+                    { title: "Step 4: Protect and cushion", desc: "Cover with bandage. Use moleskin or padding to reduce pressure." }
+                ],
+                warning: "⚠️ See doctor if: Signs of infection (redness, warmth, pus), red streaking, fever"
+            },
+            eyeirritation: {
+                title: "👁️ Eye Irritation",
+                icon: "💧",
+                color: "sky",
+                steps: [
+                    { title: "Step 1: Don't rub eyes", desc: "Avoid rubbing which can cause more damage. Blink frequently to produce tears." },
+                    { title: "Step 2: Flush with water", desc: "Rinse eye with clean water for 15-20 minutes. Use eyewash if available." },
+                    { title: "Step 3: Remove contacts", desc: "Take out contact lenses immediately if wearing them. Don't reinsert until healed." },
+                    { title: "Step 4: Seek shade", desc: "Protect eyes from bright light. Use sunglasses if available." }
+                ],
+                warning: "⚠️ Emergency if: Vision changes, severe pain, chemical exposure, object embedded in eye"
+            }
+        };
+
+        function openTutorial(tutorialId) {
+            const tutorial = tutorials[tutorialId];
+            if (!tutorial) return;
+
+            const modal = document.getElementById('tutorialModal');
+            const content = document.getElementById('tutorialContent');
+            
+            content.innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="text-6xl mb-4">${tutorial.icon}</div>
+                    <h2 class="text-3xl font-bold text-${tutorial.color}-600 mb-2">${tutorial.title}</h2>
+                </div>
+                
+                <div class="space-y-4 mb-6">
+                    ${tutorial.steps.map((step, index) => `
+                        <div class="tutorial-step p-4 rounded-lg border-l-4 border-${tutorial.color}-500">
+                            <div class="font-bold text-lg text-${tutorial.color}-700 mb-2">${step.title}</div>
+                            <div class="text-gray-700">${step.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="bg-${tutorial.color}-100 border border-${tutorial.color}-300 rounded-lg p-4 mb-6">
+                    <div class="font-bold text-${tutorial.color}-800 mb-2">⚠️ When to Seek Medical Help</div>
+                    <div class="text-${tutorial.color}-700">${tutorial.warning}</div>
+                </div>
+                
+                <div class="text-center">
+                    <button onclick="closeTutorial()" class="bg-${tutorial.color}-600 text-white px-8 py-3 rounded-lg hover:bg-${tutorial.color}-700 transition-all font-bold">
+                        Got it! Close Tutorial
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTutorial() {
+            const modal = document.getElementById('tutorialModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('tutorialModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeTutorial();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeTutorial();
+            }
+        });
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all medical cards
+        document.querySelectorAll('.medical-card, .slide-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Emergency call functions
+        function callEmergency(number) {
+            if (confirm(`Call ${number}?`)) {
+                window.location.href = `tel:${number}`;
+            }
+        }
+
+        // Add click handlers for emergency buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add emergency call functionality
+            const emergencyButtons = document.querySelectorAll('button');
+            emergencyButtons.forEach(button => {
+                if (button.textContent.includes('Call Ambulance')) {
+                    button.addEventListener('click', () => callEmergency('108'));
+                }
+            });
+        });
+
+        // Add loading animation on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('slide-in');
+        });
+
+        // Map interaction functions
+        function showHospitalInfo(hospitalId) {
+            const hospitalData = {
+                apollo: { name: "Apollo Hospital", phone: "040-2355-1234", distance: "2.3 km", area: "Banjara Hills" },
+                yashoda: { name: "Yashoda Hospital", phone: "040-2344-4444", distance: "1.8 km", area: "Somajiguda" },
+                continental: { name: "Continental Hospital", phone: "040-6700-0000", distance: "8.5 km", area: "Gachibowli" },
+                kims: { name: "KIMS Hospital", phone: "040-4455-6677", distance: "5.2 km", area: "Secunderabad" },
+                gandhi: { name: "Gandhi Hospital", phone: "040-2770-1234", distance: "6.1 km", area: "Secunderabad" },
+                osmania: { name: "Osmania General", phone: "040-2460-1066", distance: "4.7 km", area: "Afzalgunj" }
+            };
+            
+            const hospital = hospitalData[hospitalId];
+            if (hospital && confirm(`${hospital.name}\n📍 ${hospital.area} - ${hospital.distance}\n📞 ${hospital.phone}\n\nWould you like to call this hospital?`)) {
+                window.location.href = `tel:${hospital.phone}`;
+            }
+        }
+
+        function showPharmacyInfo(pharmacyId) {
+            const pharmacyData = {
+                'apollo-pharmacy': { name: "Apollo Pharmacy", phone: "040-2355-9999", distance: "0.8 km", area: "Banjara Hills" },
+                'medplus': { name: "MedPlus", phone: "040-4466-7788", distance: "1.2 km", area: "Jubilee Hills" },
+                '24x7-medical': { name: "24/7 Medical Store", phone: "040-2770-5555", distance: "2.1 km", area: "Secunderabad" }
+            };
+            
+            const pharmacy = pharmacyData[pharmacyId];
+            if (pharmacy && confirm(`${pharmacy.name}\n📍 ${pharmacy.area} - ${pharmacy.distance}\n📞 ${pharmacy.phone}\n\nWould you like to call this pharmacy?`)) {
+                window.location.href = `tel:${pharmacy.phone}`;
+            }
+        }
+
+        // Add map marker hover effects
+        document.querySelectorAll('.hospital-marker').forEach(marker => {
+            marker.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.5)';
+                this.style.zIndex = '10';
+            });
+            
+            marker.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+                this.style.zIndex = '1';
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9800a3431729aed9',t:'MTc1ODAyODU4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

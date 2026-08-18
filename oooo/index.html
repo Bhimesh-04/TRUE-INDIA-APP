@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True India - Smart Tourism & Safety Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'india-blue': '#1e40af',
+                        'india-saffron': '#ff9933',
+                        'india-green': '#138808'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e40af 0%, #ff9933 50%, #138808 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .flag-wave {
+            animation: wave 3s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(3deg) scale(1.05); }
+            75% { transform: rotate(-3deg) scale(1.05); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 153, 51, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 153, 51, 0.6); }
+        }
+        
+        .feature-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-icon:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .portal-card {
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .portal-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-india-blue to-india-saffron rounded-xl flex items-center justify-center flag-wave">
+                        <span ><img src="logotrueindia.png"/></span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-india-blue">True India</h1>
+                        <p class="text-xs text-gray-600">Smart Tourism & Safety Platform</p>
+                    </div>
+                </div>
+                
+                <!-- Language Selector -->
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <select id="languageSelector" class="bg-white border-2 border-gray-200 rounded-lg px-4 py-2 text-sm focus:border-india-blue focus:outline-none">
+                            <option value="en">🇬🇧 English</option>
+                            <option value="hi">🇮🇳 हिंदी</option>
+                            <option value="bn">🇮🇳 বাংলা</option>
+                            <option value="ta">🇮🇳 தமிழ்</option>
+                            <option value="te">🇮🇳 తెలుగు</option>
+                            <option value="mr">🇮🇳 मराठी</option>
+                            <option value="gu">🇮🇳 ગુજરાતી</option>
+                            <option value="kn">🇮🇳 ಕನ್ನಡ</option>
+                        </select>
+                    </div>
+                    <button class="bg-india-blue text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all text-sm">
+                        Help & Support
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="gradient-bg min-h-screen flex items-center justify-center relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-20 left-20 w-32 h-32 border-4 border-white rounded-full"></div>
+            <div class="absolute bottom-20 right-20 w-24 h-24 border-4 border-white rounded-full"></div>
+            <div class="absolute top-1/2 left-1/4 w-16 h-16 border-4 border-white rounded-full"></div>
+        </div>
+        
+        <div class="text-center text-white px-4 max-w-6xl mx-auto relative z-10">
+            <!-- Main Heading -->
+            <div class="mb-12 slide-in">
+                <div class="flex items-center justify-center mb-8">
+                    <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mr-6 flag-wave pulse-glow">
+                        <span><img style="border-radius:50%"src="logotrueindia.png"/></span>
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-7xl md:text-9xl font-bold bg-gradient-to-r from-white to-yellow-200 bg-clip-text text-transparent">
+                            True India
+                        </h1>
+                        <p class="text-2xl md:text-3xl opacity-90 mt-2">Smart Tourism & Safety Platform</p>
+                        <p class="text-lg opacity-75 mt-2">सुरक्षित यात्रा, स्मार्ट भारत</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-8 rounded-3xl mb-12 max-w-4xl mx-auto">
+                    <p class="text-xl leading-relaxed mb-6">
+                        Experience India with confidence through our AI-powered safety ecosystem
+                    </p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">🛡️</span>
+                            <span>Blockchain Security</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">🤖</span>
+                            <span>AI Assistant</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">📍</span>
+                            <span>Real-time Tracking</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">🚨</span>
+                            <span>Emergency Response</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Portal Options -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto mb-16">
+                <!-- Tourist Portal -->
+                <div class="portal-card p-10 rounded-3xl" onclick="navigateToAuth('user')">
+                    <div class="text-8xl mb-8 feature-icon">🧳</div>
+                    <h3 class="text-3xl font-bold mb-6">Tourist Portal</h3>
+                    <p class="text-xl opacity-90 mb-8">Explore India Safely with AI-powered assistance</p>
+                    <div class="space-y-3 text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Blockchain Identity Verification</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Real-time Safety Monitoring</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Emergency SOS System</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>AI Travel Assistant & Route Planning</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Social Platform & Tourist Connect</span>
+                        </div>
+                    </div>
+                    <button class="mt-8 bg-white text-india-blue px-8 py-4 rounded-2xl font-bold hover:bg-gray-100 transition-all">
+                        Enter Tourist Portal →
+                    </button>
+                </div>
+
+                <!-- Police Dashboard -->
+                <div class="portal-card p-10 rounded-3xl" onclick="navigateToAuth('police')">
+                    <div class="text-8xl mb-8 feature-icon">👮‍♂️</div>
+                    <h3 class="text-3xl font-bold mb-6">Police Dashboard</h3>
+                    <p class="text-xl opacity-90 mb-8">Monitor & Protect Tourists Nationwide</p>
+                    <div class="space-y-3 text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Tourist Tracking & Search System</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>SOS Alert Management</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>E-FIR Registration & Download</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Multi-Station Coordination</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-green-300">✓</span>
+                            <span>Real-time Command Center</span>
+                        </div>
+                    </div>
+                    <button class="mt-8 bg-white text-india-blue px-8 py-4 rounded-2xl font-bold hover:bg-gray-100 transition-all">
+                        Access Police Dashboard →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Why Choose True India?</h2>
+                <p class="text-xl text-gray-600">Advanced technology meets traditional Indian hospitality</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Security Feature -->
+                <div class="text-center p-8 rounded-2xl bg-gradient-to-b from-blue-50 to-white border border-blue-100 card-hover">
+                    <div class="text-5xl mb-6 feature-icon">🔐</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Blockchain Security</h3>
+                    <p class="text-gray-600">Military-grade encryption with tamper-proof identity verification using blockchain technology</p>
+                </div>
+                
+                <!-- AI Technology -->
+                <div class="text-center p-8 rounded-2xl bg-gradient-to-b from-purple-50 to-white border border-purple-100 card-hover">
+                    <div class="text-5xl mb-6 feature-icon">🤖</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">AI-Powered Assistant</h3>
+                    <p class="text-gray-600">Smart recommendations, route planning, and 24/7 multilingual support powered by advanced AI</p>
+                </div>
+                
+                <!-- Real-time Monitoring -->
+                <div class="text-center p-8 rounded-2xl bg-gradient-to-b from-green-50 to-white border border-green-100 card-hover">
+                    <div class="text-5xl mb-6 feature-icon">📡</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Live Monitoring</h3>
+                    <p class="text-gray-600">Real-time location tracking, safety zone alerts, and continuous monitoring for your peace of mind</p>
+                </div>
+                
+                <!-- Emergency Response -->
+                <div class="text-center p-8 rounded-2xl bg-gradient-to-b from-red-50 to-white border border-red-100 card-hover">
+                    <div class="text-5xl mb-6 feature-icon">🚨</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Emergency Response</h3>
+                    <p class="text-gray-600">Instant SOS alerts with multi-tier response system connecting tourists, contacts, and police</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Powered by Advanced Technology</h2>
+                <p class="text-xl text-gray-600">Cutting-edge solutions for modern travel safety</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">⛓️</div>
+                    <p class="text-sm font-medium text-gray-700">Blockchain</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">🧠</div>
+                    <p class="text-sm font-medium text-gray-700">Machine Learning</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">📱</div>
+                    <p class="text-sm font-medium text-gray-700">IoT Devices</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">🛰️</div>
+                    <p class="text-sm font-medium text-gray-700">GPS Tracking</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">☁️</div>
+                    <p class="text-sm font-medium text-gray-700">Cloud Computing</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg card-hover">
+                    <div class="text-3xl mb-3">🔒</div>
+                    <p class="text-sm font-medium text-gray-700">Cybersecurity</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-india-blue text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                            <span class="text-xl">🇮🇳</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">True India</h3>
+                            <p class="text-sm opacity-80">Smart Tourism Platform</p>
+                        </div>
+                    </div>
+                    <p class="text-sm opacity-80">Making India safer and more accessible for every traveler through technology and innovation.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">For Tourists</h4>
+                    <ul class="space-y-2 text-sm opacity-80">
+                        <li>Safety Guidelines</li>
+                        <li>Emergency Contacts</li>
+                        <li>Travel Tips</li>
+                        <li>Cultural Guide</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">For Authorities</h4>
+                    <ul class="space-y-2 text-sm opacity-80">
+                        <li>Police Training</li>
+                        <li>System Manual</li>
+                        <li>API Documentation</li>
+                        <li>Support Center</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Government Partners</h4>
+                    <ul class="space-y-2 text-sm opacity-80">
+                        <li>Ministry of Tourism</li>
+                        <li>Digital India Initiative</li>
+                        <li>Ministry of Home Affairs</li>
+                        <li>State Police Departments</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/20 mt-8 pt-8 text-center">
+                <p class="text-sm opacity-80">
+                    © 2024 True India Platform. Powered by Government of India | Ministry of Tourism | Digital India Initiative
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation function to authentication page
+        function navigateToAuth(userType) {
+            // Store user type in session storage for the authentication page
+            sessionStorage.setItem('authType', userType);
+            
+            // Navigate to authentication page
+            window.location.href = 'authentication.html';
+        }
+
+        // Language selector functionality
+        document.getElementById('languageSelector').addEventListener('change', function() {
+            const selectedLang = this.value;
+            // Here you would implement actual language switching
+            console.log('Language changed to:', selectedLang);
+            
+            // Show a brief notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-lg z-50';
+            notification.textContent = 'Language updated successfully!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2000);
+        });
+
+        // Add smooth animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards and sections
+        document.querySelectorAll('.card-hover, section').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add click effects
+        document.querySelectorAll('.portal-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98) translateY(-8px)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-8px)';
+                }, 150);
+            });
+        });
+
+        // Add loading animation
+        window.addEventListener('load', function() {
+            document.body.classList.add('fade-in');
+        });
+    </script>
+</body>
+</html>

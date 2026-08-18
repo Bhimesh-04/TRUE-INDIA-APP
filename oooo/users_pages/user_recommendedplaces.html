@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Places - True India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'india-blue': '#1e40af',
+                        'india-saffron': '#ff9933',
+                        'india-green': '#138808'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .place-card {
+            transition: all 0.3s ease;
+        }
+        
+        .place-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .image-placeholder {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+            border: 2px dashed #94a3b8;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .route-step {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .route-step::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.5rem;
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #3b82f6;
+            border-radius: 50%;
+        }
+        
+        .route-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            top: 1rem;
+            width: 2px;
+            height: calc(100% - 0.5rem);
+            background: #e2e8f0;
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+        }
+        
+        .difficulty-easy { color: #10b981; }
+        .difficulty-moderate { color: #f59e0b; }
+        .difficulty-hard { color: #ef4444; }
+    
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-green-50 min-h-screen ">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='/oooo/userdashboard.html'" class="text-india-blue hover:text-india-saffron transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl">🏛️</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-india-blue">Recommended Places</h1>
+                            <span class="text-sm text-gray-500">Discover India's Hidden Gems</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-india-blue focus:outline-none">
+                        <option>🗺️ All Regions</option>
+                        <option>🏔️ North India</option>
+                        <option>🌊 South India</option>
+                        <option>🏜️ West India</option>
+                        <option>🌿 East India</option>
+                        <option>🏔️ Northeast</option>
+                    </select>
+                    <button class="bg-india-green text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-all">
+                        📍 Plan Trip
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-r from-india-blue to-india-saffron text-white rounded-3xl p-8 mb-8 slide-in">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold mb-4">Explore Incredible India</h2>
+                <p class="text-xl opacity-90 mb-6">From majestic mountains to pristine beaches, discover 20 must-visit destinations</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white/20 rounded-2xl p-4">
+                        <div class="text-3xl mb-2">🏛️</div>
+                        <div class="text-sm">Historical Sites</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4">
+                        <div class="text-3xl mb-2">🏔️</div>
+                        <div class="text-sm">Hill Stations</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4">
+                        <div class="text-3xl mb-2">🏖️</div>
+                        <div class="text-sm">Beaches</div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl p-4">
+                        <div class="text-3xl mb-2">🕌</div>
+                        <div class="text-sm">Cultural Heritage</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-3 mb-8 justify-center">
+            <button class="filter-btn active px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('all')">
+                🌟 All Places
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('historical')">
+                🏛️ Historical
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('nature')">
+                🌿 Nature
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('adventure')">
+                🏔️ Adventure
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('spiritual')">
+                🕌 Spiritual
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterPlaces('beach')">
+                🏖️ Beaches
+            </button>
+        </div>
+
+        <!-- Places Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="placesGrid">
+            
+            <!-- 1. Taj Mahal, Agra -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="tajmahal.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Taj Mahal</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Agra, Uttar Pradesh</p>
+                    <p class="text-sm text-gray-700 mb-4">Symbol of eternal love, this UNESCO World Heritage site is one of the Seven Wonders of the World.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚗 From Delhi:</span>
+                            <span class="font-medium">3-4 hours</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎫 Entry Fee:</span>
+                            <span class="font-medium">₹50 (Indians)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('tajmahal')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Kerala Backwaters -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="keralabackwaters.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Kerala Backwaters</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Alleppey, Kerala</p>
+                    <p class="text-sm text-gray-700 mb-4">Serene network of canals, rivers, and lakes offering houseboat experiences through lush landscapes.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Mumbai:</span>
+                            <span class="font-medium">2 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🛥️ Houseboat:</span>
+                            <span class="font-medium">₹8,000-15,000/day</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Nov-Feb</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('kerala')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Ladakh -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="adventure">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="ladakh.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Ladakh</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Leh, Jammu & Kashmir</p>
+                    <p class="text-sm text-gray-700 mb-4">Land of high passes with stunning landscapes, monasteries, and adventure activities.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Delhi:</span>
+                            <span class="font-medium">1.5 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🏔️ Difficulty:</span>
+                            <span class="font-medium difficulty-hard">High Altitude</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">May-Sep</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('ladakh')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Goa Beaches -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="beach">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="goabeaches.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Goa Beaches</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Goa</p>
+                    <p class="text-sm text-gray-700 mb-4">Golden beaches, vibrant nightlife, Portuguese heritage, and water sports paradise.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Mumbai:</span>
+                            <span class="font-medium">1 hour flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🏨 Stay:</span>
+                            <span class="font-medium">₹2,000-10,000/night</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Nov-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('goa')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. Rajasthan Palaces -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="rajasthanpalaces.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Rajasthan Palaces</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Jaipur, Udaipur, Jodhpur</p>
+                    <p class="text-sm text-gray-700 mb-4">Magnificent palaces, forts, and royal heritage showcasing India's regal past.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚗 Golden Triangle:</span>
+                            <span class="font-medium">7-10 days</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🏰 Palace Stay:</span>
+                            <span class="font-medium">₹5,000-50,000/night</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('rajasthan')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. Varanasi -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="spiritual">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="varanasi.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Varanasi</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Uttar Pradesh</p>
+                    <p class="text-sm text-gray-700 mb-4">Oldest living city in the world, spiritual capital with sacred Ganges ghats and ancient temples.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Delhi:</span>
+                            <span class="font-medium">1.5 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🛶 Boat Ride:</span>
+                            <span class="font-medium">₹200-500</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('varanasi')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7. Himachal Pradesh -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="himachalpradesh.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Himachal Pradesh</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Shimla, Manali, Dharamshala</p>
+                    <p class="text-sm text-gray-700 mb-4">Snow-capped mountains, hill stations, adventure sports, and Tibetan culture.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚗 From Delhi:</span>
+                            <span class="font-medium">8-12 hours</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🏔️ Activities:</span>
+                            <span class="font-medium">Trekking, Skiing</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Mar-Jun, Oct-Feb</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('himachal')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 8. Andaman Islands -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="beach">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="andaman.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Andaman Islands</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Port Blair, Andaman & Nicobar</p>
+                    <p class="text-sm text-gray-700 mb-4">Pristine beaches, coral reefs, water sports, and untouched natural beauty.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Chennai:</span>
+                            <span class="font-medium">2 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🤿 Scuba Diving:</span>
+                            <span class="font-medium">₹3,500-5,000</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-May</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('andaman')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 9. Khajuraho -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="khajuraho.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Khajuraho</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Madhya Pradesh</p>
+                    <p class="text-sm text-gray-700 mb-4">UNESCO World Heritage temples famous for intricate sculptures and architectural brilliance.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Delhi:</span>
+                            <span class="font-medium">1.5 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎫 Entry Fee:</span>
+                            <span class="font-medium">₹40 (Indians)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('khajuraho')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. Rishikesh -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="spiritual">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="rishikesh.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Rishikesh</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Uttarakhand</p>
+                    <p class="text-sm text-gray-700 mb-4">Yoga capital of the world, adventure sports, spiritual retreats, and Ganges rafting.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚗 From Delhi:</span>
+                            <span class="font-medium">5-6 hours</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚣 River Rafting:</span>
+                            <span class="font-medium">₹500-1,500</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Sep-Apr</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('rishikesh')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 11. Hampi -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="hampi.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Hampi</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Karnataka</p>
+                    <p class="text-sm text-gray-700 mb-4">Ancient Vijayanagara Empire ruins with stunning boulder landscapes and temple architecture.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Bangalore:</span>
+                            <span class="font-medium">6 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎫 Entry Fee:</span>
+                            <span class="font-medium">₹40 (Indians)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('hampi')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 12. Darjeeling -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="darjeeling.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Darjeeling</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 West Bengal</p>
+                    <p class="text-sm text-gray-700 mb-4">Queen of Hills with tea gardens, toy train, and stunning Himalayan views including Kanchenjunga.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Kolkata:</span>
+                            <span class="font-medium">1 hour + 3 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚂 Toy Train:</span>
+                            <span class="font-medium">₹1,500-3,000</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Mar-May, Oct-Dec</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('darjeeling')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 13. Rann of Kutch -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="rannofkutch.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Rann of Kutch</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Gujarat</p>
+                    <p class="text-sm text-gray-700 mb-4">World's largest salt desert with white sand, cultural festivals, and unique wildlife.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Ahmedabad:</span>
+                            <span class="font-medium">5-6 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎪 Rann Utsav:</span>
+                            <span class="font-medium">Nov-Feb</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Nov-Feb</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('rann')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 14. Mysore Palace -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="mysorepalace.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Mysore Palace</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Karnataka</p>
+                    <p class="text-sm text-gray-700 mb-4">Magnificent royal palace with Indo-Saracenic architecture, illuminated evenings, and rich history.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Bangalore:</span>
+                            <span class="font-medium">3 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎫 Entry Fee:</span>
+                            <span class="font-medium">₹70 (Indians)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('mysore')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 15. Coorg -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="coorg.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Coorg</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Karnataka</p>
+                    <p class="text-sm text-gray-700 mb-4">Scotland of India with coffee plantations, misty hills, waterfalls, and pleasant climate.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Bangalore:</span>
+                            <span class="font-medium">5-6 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">☕ Coffee Tour:</span>
+                            <span class="font-medium">₹500-1,000</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('coorg')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 16. Ajanta & Ellora Caves -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="historical">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="ajantaandellora.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Ajanta & Ellora</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Maharashtra</p>
+                    <p class="text-sm text-gray-700 mb-4">UNESCO World Heritage rock-cut caves with ancient Buddhist, Hindu, and Jain art and architecture.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Mumbai:</span>
+                            <span class="font-medium">1 hour + 2 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🎫 Entry Fee:</span>
+                            <span class="font-medium">₹40 each (Indians)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Nov-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('ajanta')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 17. Munnar -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="munnar.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Munnar</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Kerala</p>
+                    <p class="text-sm text-gray-700 mb-4">Hill station with rolling tea plantations, spice gardens, and cool mountain climate.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Kochi:</span>
+                            <span class="font-medium">4 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🍃 Tea Museum:</span>
+                            <span class="font-medium">₹125</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Sep-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('munnar')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 18. Amritsar Golden Temple -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="spiritual">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="goldentemple.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Golden Temple</h3>
+                        <div class="rating-stars">★★★★★</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Amritsar, Punjab</p>
+                    <p class="text-sm text-gray-700 mb-4">Holiest Sikh shrine with golden architecture, community kitchen, and spiritual atmosphere.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Delhi:</span>
+                            <span class="font-medium">1.5 hours flight</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🍽️ Langar:</span>
+                            <span class="font-medium">Free meals</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('amritsar')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 19. Kaziranga National Park -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="nature">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="kaziranga.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Kaziranga</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Assam</p>
+                    <p class="text-sm text-gray-700 mb-4">UNESCO World Heritage park famous for one-horned rhinoceros, tigers, and diverse wildlife.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">✈️ From Guwahati:</span>
+                            <span class="font-medium">4 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🐘 Safari:</span>
+                            <span class="font-medium">₹1,500-3,000</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Nov-Apr</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('kaziranga')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- 20. Pushkar -->
+            <div class="place-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in" data-category="spiritual">
+                <div class="image-placeholder h-48 w-full">
+                    <img src="pushkar.jpg" style="height: 190px;width: 480px;"/>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Pushkar</h3>
+                        <div class="rating-stars">★★★★☆</div>
+                    </div>
+                    <p class="text-gray-600 mb-3">📍 Rajasthan</p>
+                    <p class="text-sm text-gray-700 mb-4">Sacred lake town with Brahma temple, camel fair, colorful markets, and desert culture.</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🚗 From Jaipur:</span>
+                            <span class="font-medium">3 hours drive</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">🐪 Camel Fair:</span>
+                            <span class="font-medium">Nov (Annual)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">⏰ Best Time:</span>
+                            <span class="font-medium">Oct-Mar</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPlaceDetails('pushkar')" class="w-full bg-india-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Load More Button -->
+        <div class="text-center mt-12">
+            <button class="bg-gradient-to-r from-india-blue to-india-saffron text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all">
+                🔍 Explore More Destinations
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterPlaces(category) {
+            const cards = document.querySelectorAll('.place-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                    card.classList.add('slide-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Show place details function
+        function showPlaceDetails(placeId) {
+            const placeData = {
+                'tajmahal': {
+                    name: 'Taj Mahal',
+                    location: 'Agra, Uttar Pradesh',
+                    description: 'Built by Emperor Shah Jahan in memory of his wife Mumtaz Mahal, this ivory-white marble mausoleum is a UNESCO World Heritage Site and one of the New Seven Wonders of the World.',
+                    highlights: ['Marble inlay work', 'Symmetrical gardens', 'Moonlight viewing', 'Archaeological museum'],
+                    routes: [
+                        { from: 'Delhi', mode: 'Car', time: '3-4 hours', distance: '230 km' },
+                        { from: 'Delhi', mode: 'Train', time: '2-3 hours', distance: 'Gatimaan Express' },
+                        { from: 'Mumbai', mode: 'Flight', time: '1.5 hours', distance: 'Via Delhi' }
+                    ],
+                    tips: ['Visit during sunrise or sunset', 'Avoid Fridays (closed)', 'Book online to skip queues', 'Carry valid ID']
+                },
+                'kerala': {
+                    name: 'Kerala Backwaters',
+                    location: 'Alleppey, Kerala',
+                    description: 'A network of brackish lagoons and lakes lying parallel to the Arabian Sea coast, offering unique houseboat experiences through palm-fringed canals.',
+                    highlights: ['Houseboat cruises', 'Traditional villages', 'Bird watching', 'Ayurvedic treatments'],
+                    routes: [
+                        { from: 'Kochi Airport', mode: 'Car', time: '1.5 hours', distance: '85 km' },
+                        { from: 'Bangalore', mode: 'Flight + Car', time: '3 hours total', distance: 'Via Kochi' },
+                        { from: 'Chennai', mode: 'Train', time: '12 hours', distance: 'Alleppey Express' }
+                    ],
+                    tips: ['Book houseboats in advance', 'Try local fish curry', 'Carry mosquito repellent', 'Respect local customs']
+                }
+                // Add more place data as needed
+            };
+
+            const place = placeData[placeId];
+            if (place) {
+                // Create detailed popup
+                const popup = document.createElement('div');
+                popup.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto';
+                popup.innerHTML = `
+                    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-screen overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-3xl font-bold text-gray-800">${place.name}</h2>
+                                <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <div class="image-placeholder h-64 w-full mb-4 rounded-2xl">
+                                        [${place.name} Detailed Image Slot]
+                                    </div>
+                                    
+                                    <h3 class="text-xl font-bold mb-3">📍 ${place.location}</h3>
+                                    <p class="text-gray-700 mb-4">${place.description}</p>
+                                    
+                                    <h4 class="font-bold text-lg mb-2">✨ Highlights</h4>
+                                    <ul class="space-y-1 mb-4">
+                                        ${place.highlights.map(highlight => `<li class="text-gray-700">• ${highlight}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div>
+                                    <h4 class="font-bold text-lg mb-3">🛣️ How to Reach</h4>
+                                    <div class="space-y-3 mb-6">
+                                        ${place.routes.map(route => `
+                                            <div class="route-step">
+                                                <div class="font-medium">${route.from} → ${route.mode}</div>
+                                                <div class="text-sm text-gray-600">${route.time} • ${route.distance}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    
+                                    <h4 class="font-bold text-lg mb-3">💡 Travel Tips</h4>
+                                    <ul class="space-y-1">
+                                        ${place.tips.map(tip => `<li class="text-gray-700 text-sm">• ${tip}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4 mt-6">
+                                <button class="flex-1 bg-india-blue text-white py-3 rounded-xl hover:bg-blue-700 transition-all">
+                                    📅 Plan Visit
+                                </button>
+                                <button class="flex-1 bg-india-green text-white py-3 rounded-xl hover:bg-green-700 transition-all">
+                                    🗺️ View on Map
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                
+                // Close on outside click
+                popup.addEventListener('click', function(e) {
+                    if (e.target === popup) {
+                        popup.remove();
+                    }
+                });
+            }
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all place cards
+        document.querySelectorAll('.place-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add loading animation on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('slide-in');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ff26a48208f3eb',t:'MTc1ODAxMjk5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

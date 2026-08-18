@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotels & Accommodations - Travel Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotel-blue': '#1e40af',
+                        'hotel-gold': '#f59e0b',
+                        'hotel-green': '#10b981',
+                        'hotel-purple': '#8b5cf6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .hotel-card {
+            transition: all 0.3s ease;
+        }
+        
+        .hotel-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .image-placeholder {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+            border: 2px dashed #94a3b8;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+        }
+        
+        .price-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .distance-badge {
+            background: #6366f1;
+            color: white;
+        }
+        
+        .amenity-tag {
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+        
+        .room-type-badge {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        
+        .availability-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .available { background: #10b981; }
+        .limited { background: #f59e0b; }
+        .unavailable { background: #ef4444; }
+        
+        .hotel-category {
+            border-left: 4px solid;
+        }
+        
+        .budget { border-color: #10b981; }
+        .mid-range { border-color: #f59e0b; }
+        .luxury { border-color: #8b5cf6; }
+        .premium { border-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.location.href='/oooo/userdashboard.html'" class="text-hotel-blue hover:text-blue-700 transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl">🏨</div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-hotel-blue">Hotels & Accommodations</h1>
+                            <span class="text-sm text-gray-500">Find your perfect stay</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-gray-100 rounded-lg px-3 py-2">
+                        <span class="text-sm">📍</span>
+                        <span class="text-sm text-gray-700">Current Location</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="date" class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-hotel-blue focus:outline-none">
+                        <span class="text-gray-400">to</span>
+                        <input type="date" class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-hotel-blue focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Search and Filters -->
+        <div class="bg-white rounded-3xl p-6 mb-8 shadow-lg slide-in">
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+                <div class="flex-1">
+                    <div class="relative">
+                        <input type="text" placeholder="Search hotels, locations, amenities..." 
+                               class="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:border-hotel-blue focus:outline-none">
+                        <span class="absolute left-4 top-3.5 text-gray-400">🔍</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-hotel-blue focus:outline-none">
+                        <option>💰 All Prices</option>
+                        <option>💰 Budget (₹500-1500)</option>
+                        <option>💰💰 Mid-range (₹1500-4000)</option>
+                        <option>💰💰💰 Luxury (₹4000+)</option>
+                    </select>
+                    <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-hotel-blue focus:outline-none">
+                        <option>⭐ All Ratings</option>
+                        <option>⭐⭐⭐⭐⭐ 5 Star</option>
+                        <option>⭐⭐⭐⭐ 4+ Star</option>
+                        <option>⭐⭐⭐ 3+ Star</option>
+                    </select>
+                    <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-hotel-blue focus:outline-none">
+                        <option>🛏️ All Room Types</option>
+                        <option>🛏️ Single Bed</option>
+                        <option>🛏️ Double Bed</option>
+                        <option>🛏️ Suite</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-3 mb-8 justify-center">
+            <button class="filter-btn active px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('all')">
+                🏨 All Hotels
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('budget')">
+                💰 Budget
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('mid-range')">
+                💰💰 Mid-Range
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('luxury')">
+                💰💰💰 Luxury
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('business')">
+                💼 Business
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('resort')">
+                🏖️ Resort
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm" onclick="filterHotels('boutique')">
+                ✨ Boutique
+            </button>
+        </div>
+
+        <!-- Hotels Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="hotelsGrid">
+            
+            <!-- 1. Budget Inn (Single Bed) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category budget" data-category="budget single">
+                <div class="image-placeholder h-48 w-full">
+                    [Budget Inn Hotel Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Budget Inn</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★☆☆</div>
+                            <span class="text-sm text-gray-600">(3.8)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ Single Bed</span>
+                        <span class="amenity-tag">WiFi</span>
+                        <span class="amenity-tag">AC</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.5 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹899/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Clean and comfortable single rooms perfect for solo travelers. Basic amenities with great value for money.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Single Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🚿</span>
+                                <span>Private Bathroom</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>❄️</span>
+                                <span>Air Conditioning</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>📺</span>
+                                <span>TV</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('budgetinn')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Comfort Stay (Double Bed) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category mid-range" data-category="mid-range double">
+                <div class="image-placeholder h-48 w-full">
+                    [Comfort Stay Hotel Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Comfort Stay</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.2)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ Double Bed</span>
+                        <span class="amenity-tag">WiFi</span>
+                        <span class="amenity-tag">Breakfast</span>
+                        <div class="availability-indicator limited"></div>
+                        <span class="text-xs text-yellow-600">3 rooms left</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.2 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹2,299/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Spacious double rooms with modern amenities. Perfect for couples or business travelers seeking comfort.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Queen Size Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🛁</span>
+                                <span>Bathtub</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>☕</span>
+                                <span>Coffee Maker</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏋️</span>
+                                <span>Gym Access</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('comfortstay')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Grand Palace (Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite">
+                <div class="image-placeholder h-48 w-full">
+                    [Grand Palace Hotel Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Grand Palace</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.8)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏰 Executive Suite</span>
+                        <span class="amenity-tag">Spa</span>
+                        <span class="amenity-tag">Pool</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.8 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹8,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Luxurious executive suite with separate living area, premium amenities, and personalized service.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Suite Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>King Size Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🛋️</span>
+                                <span>Living Room</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍾</span>
+                                <span>Mini Bar</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌅</span>
+                                <span>City View</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('grandpalace')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Business Hub (Twin Beds) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category business" data-category="business twin">
+                <div class="image-placeholder h-48 w-full">
+                    [Business Hub Hotel Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Business Hub</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.3)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ Twin Beds</span>
+                        <span class="amenity-tag">Business Center</span>
+                        <span class="amenity-tag">Meeting Rooms</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.1 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹3,499/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Professional accommodation with twin beds, ideal for business travelers and colleagues sharing rooms.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>2 Single Beds</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>💼</span>
+                                <span>Work Desk</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>📞</span>
+                                <span>Business Phone</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🖨️</span>
+                                <span>Printer Access</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('businesshub')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. Backpacker's Den (Dormitory) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category budget" data-category="budget dormitory">
+                <div class="image-placeholder h-48 w-full">
+                    [Backpacker's Den Dormitory Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Backpacker's Den</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★☆☆</div>
+                            <span class="text-sm text-gray-600">(3.9)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ 6-Bed Dorm</span>
+                        <span class="amenity-tag">Shared Kitchen</span>
+                        <span class="amenity-tag">Lounge</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.5 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹599/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Budget-friendly dormitory accommodation perfect for backpackers and solo travelers. Great social atmosphere.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Dorm Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Bunk Beds</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🔒</span>
+                                <span>Personal Lockers</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍳</span>
+                                <span>Shared Kitchen</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🎮</span>
+                                <span>Common Area</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('backpackersden')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. Ocean View Resort (King Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category resort" data-category="resort suite luxury">
+                <div class="image-placeholder h-48 w-full">
+                    [Ocean View Resort Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Ocean View Resort</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.9)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏖️ Ocean Suite</span>
+                        <span class="amenity-tag">Beach Access</span>
+                        <span class="amenity-tag">Spa</span>
+                        <div class="availability-indicator limited"></div>
+                        <span class="text-xs text-yellow-600">2 rooms left</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 Beachfront</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹12,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Luxury beachfront suite with panoramic ocean views, private balcony, and exclusive resort amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Suite Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>King Size Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌊</span>
+                                <span>Ocean View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🛁</span>
+                                <span>Jacuzzi</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏖️</span>
+                                <span>Private Beach</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('oceanview')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7. City Center Lodge (Standard Double) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category mid-range" data-category="mid-range double">
+                <div class="image-placeholder h-48 w-full">
+                    [City Center Lodge Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">City Center Lodge</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.1)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ Standard Double</span>
+                        <span class="amenity-tag">City Center</span>
+                        <span class="amenity-tag">Restaurant</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 City Center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹1,899/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Centrally located hotel with comfortable double rooms. Walking distance to major attractions and shopping areas.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Double Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏙️</span>
+                                <span>City View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🚗</span>
+                                <span>Parking</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍽️</span>
+                                <span>Room Service</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('citycenter')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 8. Boutique Charm (Deluxe Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category boutique" data-category="boutique double luxury">
+                <div class="image-placeholder h-48 w-full">
+                    [Boutique Charm Hotel Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Boutique Charm</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.7)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">✨ Deluxe Room</span>
+                        <span class="amenity-tag">Boutique</span>
+                        <span class="amenity-tag">Art Gallery</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.8 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹4,599/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Unique boutique hotel with artistic interiors, personalized service, and carefully curated amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Designer Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🎨</span>
+                                <span>Art Pieces</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍷</span>
+                                <span>Wine Bar</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌿</span>
+                                <span>Garden View</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('boutiquecharm')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 9. Family Paradise (Family Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category mid-range" data-category="mid-range family suite">
+                <div class="image-placeholder h-48 w-full">
+                    [Family Paradise Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Family Paradise</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.4)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">👨‍👩‍👧‍👦 Family Suite</span>
+                        <span class="amenity-tag">Kids Club</span>
+                        <span class="amenity-tag">Pool</span>
+                        <div class="availability-indicator limited"></div>
+                        <span class="text-xs text-yellow-600">1 room left</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.5 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹5,299/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Spacious family suite with separate children's area, connecting rooms, and family-friendly amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Suite Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>2 Bedrooms</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🎮</span>
+                                <span>Kids Area</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍼</span>
+                                <span>Baby Cot</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏊</span>
+                                <span>Kids Pool</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('familyparadise')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. Executive Tower (Premium Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite business">
+                <div class="image-placeholder h-48 w-full">
+                    [Executive Tower Premium Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Executive Tower</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.8)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">💼 Premium Suite</span>
+                        <span class="amenity-tag">Executive Lounge</span>
+                        <span class="amenity-tag">Concierge</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.3 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹15,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Ultra-luxury premium suite with executive privileges, personal butler service, and panoramic city views.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Suite Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>King Suite</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏢</span>
+                                <span>Skyline View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🥂</span>
+                                <span>Butler Service</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🚁</span>
+                                <span>Helipad Access</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('executivetower')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 11. Cozy Corner (Single Deluxe) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category budget" data-category="budget single">
+                <div class="image-placeholder h-48 w-full">
+                    [Cozy Corner Single Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Cozy Corner</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.0)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🛏️ Single Deluxe</span>
+                        <span class="amenity-tag">Cozy</span>
+                        <span class="amenity-tag">Quiet</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.7 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹1,299/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Upgraded single room with premium amenities, perfect for solo travelers seeking comfort and value.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Premium Single</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>📚</span>
+                                <span>Reading Corner</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>☕</span>
+                                <span>Coffee Station</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌱</span>
+                                <span>Garden View</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('cozycorner')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 12. Mountain Lodge (Cabin Style) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category resort" data-category="resort double">
+                <div class="image-placeholder h-48 w-full">
+                    [Mountain Lodge Cabin Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Mountain Lodge</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.5)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏔️ Mountain Cabin</span>
+                        <span class="amenity-tag">Fireplace</span>
+                        <span class="amenity-tag">Hiking</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 15 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹3,799/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Rustic mountain cabin with modern amenities, fireplace, and stunning mountain views. Perfect for nature lovers.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Cabin Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Queen Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🔥</span>
+                                <span>Fireplace</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏔️</span>
+                                <span>Mountain View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🥾</span>
+                                <span>Hiking Trails</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('mountainlodge')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 13. Urban Loft (Studio) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category boutique" data-category="boutique single">
+                <div class="image-placeholder h-48 w-full">
+                    [Urban Loft Studio Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Urban Loft</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.3)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏙️ Studio Loft</span>
+                        <span class="amenity-tag">Modern</span>
+                        <span class="amenity-tag">Kitchenette</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.9 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹2,799/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Modern studio loft with high ceilings, kitchenette, and contemporary design. Ideal for extended stays.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Studio Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Murphy Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍳</span>
+                                <span>Kitchenette</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏢</span>
+                                <span>High Ceilings</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>💻</span>
+                                <span>Work Space</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('urbanloft')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 14. Heritage Palace (Royal Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite">
+                <div class="image-placeholder h-48 w-full">
+                    [Heritage Palace Royal Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Heritage Palace</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.9)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">👑 Royal Suite</span>
+                        <span class="amenity-tag">Heritage</span>
+                        <span class="amenity-tag">Palace</span>
+                        <div class="availability-indicator limited"></div>
+                        <span class="text-xs text-yellow-600">1 room left</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 3.2 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹25,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Magnificent royal suite in a restored heritage palace with antique furnishings and regal amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Royal Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Royal Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>👑</span>
+                                <span>Antique Decor</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏰</span>
+                                <span>Palace Grounds</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🎭</span>
+                                <span>Cultural Shows</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('heritagepalace')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 15. Airport Transit (Pod Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category budget" data-category="budget single">
+                <div class="image-placeholder h-48 w-full">
+                    [Airport Transit Pod Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Airport Transit</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★☆☆</div>
+                            <span class="text-sm text-gray-600">(3.7)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">✈️ Pod Room</span>
+                        <span class="amenity-tag">Airport</span>
+                        <span class="amenity-tag">24/7</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 Airport Terminal</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹1,499/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Compact pod rooms perfect for transit passengers and early flights. Modern amenities in a space-efficient design.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Pod Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Single Pod</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>✈️</span>
+                                <span>Airport Access</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🚿</span>
+                                <span>Compact Bath</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🔇</span>
+                                <span>Soundproof</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('airporttransit')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 16. Spa Retreat (Wellness Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite resort">
+                <div class="image-placeholder h-48 w-full">
+                    [Spa Retreat Wellness Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Spa Retreat</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.8)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🧘 Wellness Suite</span>
+                        <span class="amenity-tag">Spa</span>
+                        <span class="amenity-tag">Yoga</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 5.5 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹11,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Wellness-focused suite with in-room spa facilities, meditation area, and holistic health amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Wellness Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Organic Bedding</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🧘</span>
+                                <span>Meditation Area</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>💆</span>
+                                <span>In-room Spa</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌿</span>
+                                <span>Aromatherapy</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('sparetreat')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 17. Student Hostel (Shared Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category budget" data-category="budget dormitory">
+                <div class="image-placeholder h-48 w-full">
+                    [Student Hostel Shared Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Student Hostel</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★☆☆</div>
+                            <span class="text-sm text-gray-600">(3.6)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🎓 4-Bed Shared</span>
+                        <span class="amenity-tag">Study Area</span>
+                        <span class="amenity-tag">Budget</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 2.8 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹399/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Budget-friendly shared accommodation perfect for students and young travelers. Study areas and social spaces available.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Hostel Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>4 Bunk Beds</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>📚</span>
+                                <span>Study Room</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🔒</span>
+                                <span>Lockers</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🍕</span>
+                                <span>Common Kitchen</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('studenthostel')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 18. Riverside Inn (Balcony Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category mid-range" data-category="mid-range double">
+                <div class="image-placeholder h-48 w-full">
+                    [Riverside Inn Balcony Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Riverside Inn</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.4)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🌊 River View</span>
+                        <span class="amenity-tag">Balcony</span>
+                        <span class="amenity-tag">Scenic</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 4.1 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹3,199/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Peaceful riverside location with private balconies overlooking the river. Perfect for romantic getaways.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Room Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Double Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌊</span>
+                                <span>River View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏞️</span>
+                                <span>Private Balcony</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🚣</span>
+                                <span>Boat Rides</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('riversideinn')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 19. Tech Hub (Smart Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category business" data-category="business single">
+                <div class="image-placeholder h-48 w-full">
+                    [Tech Hub Smart Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Tech Hub</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.2)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🤖 Smart Room</span>
+                        <span class="amenity-tag">AI Controlled</span>
+                        <span class="amenity-tag">High-Tech</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 1.3 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹4,299/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Cutting-edge smart room with AI controls, automated systems, and the latest technology for tech enthusiasts.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Smart Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Smart Bed</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🤖</span>
+                                <span>AI Assistant</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>📱</span>
+                                <span>App Control</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🔊</span>
+                                <span>Smart Speakers</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('techhub')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 20. Garden Villa (Villa Suite) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite resort">
+                <div class="image-placeholder h-48 w-full">
+                    [Garden Villa Suite Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Garden Villa</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(4.9)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏡 Private Villa</span>
+                        <span class="amenity-tag">Garden</span>
+                        <span class="amenity-tag">Pool</span>
+                        <div class="availability-indicator limited"></div>
+                        <span class="text-xs text-yellow-600">1 villa left</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 8.2 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹18,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Exclusive private villa with landscaped gardens, private pool, and complete privacy. Ultimate luxury experience.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Villa Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Master Suite</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏊</span>
+                                <span>Private Pool</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌺</span>
+                                <span>Garden</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>👨‍🍳</span>
+                                <span>Private Chef</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('gardenvilla')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 21. Eco Lodge (Sustainable Room) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category resort" data-category="resort double">
+                <div class="image-placeholder h-48 w-full">
+                    [Eco Lodge Sustainable Room Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Eco Lodge</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★☆</div>
+                            <span class="text-sm text-gray-600">(4.6)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🌱 Eco Room</span>
+                        <span class="amenity-tag">Sustainable</span>
+                        <span class="amenity-tag">Solar Power</span>
+                        <div class="availability-indicator available"></div>
+                        <span class="text-xs text-green-600">Available</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 12 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹2,899/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Environmentally conscious accommodation with sustainable practices, solar power, and organic amenities.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Eco Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Organic Bedding</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>☀️</span>
+                                <span>Solar Powered</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🌿</span>
+                                <span>Natural Materials</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>♻️</span>
+                                <span>Zero Waste</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('ecolodge')" class="w-full bg-hotel-blue text-white py-2 rounded-xl hover:bg-blue-700 transition-all">
+                        View Details & Book
+                    </button>
+                </div>
+            </div>
+
+            <!-- 22. Penthouse Suite (Luxury Penthouse) -->
+            <div class="hotel-card bg-white rounded-3xl shadow-lg overflow-hidden slide-in hotel-category luxury" data-category="luxury suite">
+                <div class="image-placeholder h-48 w-full">
+                    [Penthouse Suite Luxury Image Slot]
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Penthouse Suite</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="rating-stars">★★★★★</div>
+                            <span class="text-sm text-gray-600">(5.0)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="room-type-badge px-2 py-1 rounded-full text-xs">🏢 Penthouse</span>
+                        <span class="amenity-tag">Top Floor</span>
+                        <span class="amenity-tag">Terrace</span>
+                        <div class="availability-indicator unavailable"></div>
+                        <span class="text-xs text-red-600">Fully Booked</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="distance-badge px-2 py-1 rounded-full text-xs">📍 0.1 km from center</span>
+                        <span class="price-badge px-2 py-1 rounded-full text-xs font-medium">₹35,999/night</span>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-4">Ultimate luxury penthouse with panoramic city views, private terrace, and exclusive amenities. The pinnacle of hospitality.</p>
+                    
+                    <!-- Room Features -->
+                    <div class="mb-4">
+                        <h4 class="font-medium text-sm mb-2">🏠 Penthouse Features:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center space-x-1">
+                                <span>🛏️</span>
+                                <span>Master Suite</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏙️</span>
+                                <span>360° City View</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🏖️</span>
+                                <span>Private Terrace</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span>🥂</span>
+                                <span>Personal Concierge</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showHotelDetails('penthouse')" class="w-full bg-gray-400 text-white py-2 rounded-xl cursor-not-allowed" disabled>
+                        Currently Unavailable
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Load More Button -->
+        <div class="text-center mt-12">
+            <button class="bg-gradient-to-r from-hotel-blue to-blue-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all">
+                🔍 Load More Hotels
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterHotels(category) {
+            const cards = document.querySelectorAll('.hotel-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            cards.forEach(card => {
+                const categories = card.dataset.category.split(' ');
+                if (category === 'all' || categories.includes(category)) {
+                    card.style.display = 'block';
+                    card.classList.add('slide-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Show hotel details function
+        function showHotelDetails(hotelId) {
+            const hotelData = {
+                'budgetinn': {
+                    name: 'Budget Inn',
+                    category: 'Budget Hotel',
+                    rating: 3.8,
+                    distance: '0.5 km from center',
+                    pricePerNight: '₹899',
+                    address: '123 Budget Street, Near Railway Station, City - 560001',
+                    phone: '+91 98765 43210',
+                    checkIn: '2:00 PM',
+                    checkOut: '12:00 PM',
+                    roomTypes: [
+                        { type: 'Single Room', price: 899, beds: '1 Single Bed', occupancy: '1 Guest', size: '120 sq ft' },
+                        { type: 'Single Deluxe', price: 1199, beds: '1 Single Bed', occupancy: '1 Guest', size: '150 sq ft' }
+                    ],
+                    amenities: ['Free WiFi', 'Air Conditioning', 'TV', 'Private Bathroom', '24/7 Reception', 'Room Service'],
+                    policies: ['No smoking', 'No pets', 'Valid ID required', 'Advance payment required'],
+                    nearbyAttractions: ['Railway Station - 0.2 km', 'Bus Stand - 0.3 km', 'Shopping Mall - 0.8 km'],
+                    description: 'Clean and comfortable budget accommodation perfect for solo travelers and business trips. Basic amenities with excellent value for money.'
+                },
+                'comfortstay': {
+                    name: 'Comfort Stay',
+                    category: 'Mid-Range Hotel',
+                    rating: 4.2,
+                    distance: '1.2 km from center',
+                    pricePerNight: '₹2,299',
+                    address: '456 Comfort Avenue, Business District, City - 560025',
+                    phone: '+91 87654 32109',
+                    checkIn: '3:00 PM',
+                    checkOut: '11:00 AM',
+                    roomTypes: [
+                        { type: 'Standard Double', price: 2299, beds: '1 Queen Bed', occupancy: '2 Guests', size: '250 sq ft' },
+                        { type: 'Deluxe Double', price: 2799, beds: '1 Queen Bed', occupancy: '2 Guests', size: '300 sq ft' },
+                        { type: 'Twin Room', price: 2499, beds: '2 Single Beds', occupancy: '2 Guests', size: '280 sq ft' }
+                    ],
+                    amenities: ['Free WiFi', 'Breakfast Included', 'Gym Access', 'Coffee Maker', 'Bathtub', 'Business Center', 'Parking'],
+                    policies: ['Check-in ID required', 'No smoking in rooms', 'Pets allowed with fee', 'Cancellation 24hrs before'],
+                    nearbyAttractions: ['Business District - 0.5 km', 'Metro Station - 0.8 km', 'Convention Center - 1.2 km'],
+                    description: 'Modern mid-range hotel with comfortable rooms and excellent amenities. Perfect for business travelers and couples seeking quality accommodation.'
+                }
+                // Add more hotel data as needed
+            };
+
+            const hotel = hotelData[hotelId];
+            if (hotel) {
+                // Create detailed popup
+                const popup = document.createElement('div');
+                popup.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop';
+                popup.innerHTML = `
+                    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-screen overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">${hotel.name}</h2>
+                                    <p class="text-gray-600">${hotel.category}</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <div class="rating-stars">★★★★☆ ${hotel.rating}</div>
+                                        <span class="text-sm text-gray-600">${hotel.distance}</span>
+                                        <span class="text-sm font-medium text-hotel-green">${hotel.pricePerNight}/night</span>
+                                    </div>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-3xl">×</button>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <!-- Hotel Info -->
+                                <div class="lg:col-span-1">
+                                    <div class="image-placeholder h-48 w-full mb-4 rounded-2xl">
+                                        [${hotel.name} Hotel Image Slot]
+                                    </div>
+                                    
+                                    <div class="space-y-4">
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">📍 Contact Info</h4>
+                                            <p class="text-sm text-gray-700 mb-1">${hotel.address}</p>
+                                            <p class="text-sm text-gray-700 mb-1">📞 ${hotel.phone}</p>
+                                            <p class="text-sm text-gray-700">🕐 Check-in: ${hotel.checkIn} | Check-out: ${hotel.checkOut}</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">✨ Amenities</h4>
+                                            <div class="flex flex-wrap gap-2">
+                                                ${hotel.amenities.map(amenity => `
+                                                    <span class="amenity-tag">${amenity}</span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">📋 Policies</h4>
+                                            <ul class="text-sm text-gray-700 space-y-1">
+                                                ${hotel.policies.map(policy => `
+                                                    <li>• ${policy}</li>
+                                                `).join('')}
+                                            </ul>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">🗺️ Nearby</h4>
+                                            <ul class="text-sm text-gray-700 space-y-1">
+                                                ${hotel.nearbyAttractions.map(attraction => `
+                                                    <li>• ${attraction}</li>
+                                                `).join('')}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Room Types -->
+                                <div class="lg:col-span-2">
+                                    <h4 class="font-bold text-xl mb-4">🛏️ Available Rooms</h4>
+                                    
+                                    <div class="space-y-4">
+                                        ${hotel.roomTypes.map(room => `
+                                            <div class="bg-gray-50 rounded-xl p-4">
+                                                <div class="flex justify-between items-start mb-3">
+                                                    <div class="flex-1">
+                                                        <h6 class="font-bold text-lg text-gray-800">${room.type}</h6>
+                                                        <div class="grid grid-cols-2 gap-4 mt-2 text-sm text-gray-600">
+                                                            <div>🛏️ ${room.beds}</div>
+                                                            <div>👥 ${room.occupancy}</div>
+                                                            <div>📐 ${room.size}</div>
+                                                            <div class="availability-indicator available"></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-right">
+                                                        <div class="font-bold text-2xl text-hotel-blue">₹${room.price}</div>
+                                                        <div class="text-sm text-gray-500 mb-2">per night</div>
+                                                        <button class="bg-hotel-blue text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all">
+                                                            Book Now
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Room amenities specific to this room type -->
+                                                <div class="border-t pt-3 mt-3">
+                                                    <div class="flex flex-wrap gap-2">
+                                                        <span class="amenity-tag">Free WiFi</span>
+                                                        <span class="amenity-tag">AC</span>
+                                                        <span class="amenity-tag">TV</span>
+                                                        <span class="amenity-tag">Private Bath</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    
+                                    <!-- Hotel Description -->
+                                    <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                                        <h4 class="font-bold text-lg mb-2">ℹ️ About ${hotel.name}</h4>
+                                        <p class="text-gray-700">${hotel.description}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4 mt-8">
+                                <button class="flex-1 bg-hotel-blue text-white py-3 rounded-xl hover:bg-blue-700 transition-all">
+                                    🏨 Book Now
+                                </button>
+                                <button class="flex-1 bg-hotel-green text-white py-3 rounded-xl hover:bg-green-600 transition-all">
+                                    📞 Call Hotel
+                                </button>
+                                <button class="flex-1 bg-hotel-gold text-white py-3 rounded-xl hover:bg-yellow-600 transition-all">
+                                    ❤️ Add to Favorites
+                                </button>
+                                <button class="flex-1 bg-hotel-purple text-white py-3 rounded-xl hover:bg-purple-600 transition-all">
+                                    🗺️ View on Map
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                
+                // Close on outside click
+                popup.addEventListener('click', function(e) {
+                    if (e.target === popup) {
+                        popup.remove();
+                    }
+                });
+            }
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all hotel cards
+        document.querySelectorAll('.hotel-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add loading animation on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('slide-in');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ff469247aea91d',t:'MTc1ODAxNDI5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

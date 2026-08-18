@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby ATMs & Banks - Find Banking Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bank-blue': '#1e40af',
+                        'atm-green': '#059669',
+                        'emergency-red': '#dc2626'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .location-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .location-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border-color: #3b82f6;
+        }
+        
+        .map-container {
+            background: linear-gradient(135deg, #e0f2fe, #b3e5fc);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .atm-marker {
+            position: absolute;
+            font-size: 24px;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .atm-marker:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        .bank-marker {
+            position: absolute;
+            font-size: 28px;
+            animation: pulse 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .user-location {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #3b82f6; }
+            to { text-shadow: 0 0 20px #3b82f6, 0 0 30px #3b82f6; }
+        }
+        
+        .status-available {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+        }
+        
+        .status-busy {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+        
+        .status-offline {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+        }
+        
+        .distance-badge {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #3730a3;
+        }
+        
+        .service-badge {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            color: #0c4a6e;
+        }
+        
+        .timing-badge {
+            background: linear-gradient(135deg, #fdf4ff, #fae8ff);
+            color: #86198f;
+        }
+        
+        .cash-available {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #065f46;
+        }
+        
+        .cash-low {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            color: #92400e;
+        }
+        
+        .filter-section {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        }
+        
+        .emergency-section {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border-left: 4px solid #dc2626;
+        }
+        
+        .atm-1 { top: 20%; left: 25%; animation-delay: 0s; }
+        .atm-2 { top: 70%; left: 15%; animation-delay: 0.5s; }
+        .atm-3 { top: 30%; left: 75%; animation-delay: 1s; }
+        .atm-4 { top: 80%; left: 60%; animation-delay: 1.5s; }
+        .atm-5 { top: 15%; left: 65%; animation-delay: 2s; }
+        
+        .bank-1 { top: 40%; left: 20%; animation-delay: 0s; }
+        .bank-2 { top: 60%; left: 70%; animation-delay: 1s; }
+        .bank-3 { top: 25%; left: 45%; animation-delay: 2s; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-green-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.history.back()" class="text-blue-600 hover:text-blue-800 transition-all">
+                        <span class="text-2xl">←</span>
+                    </button>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">🏧 ATMs & Banks Nearby</h1>
+                        <p class="text-sm text-gray-600">Find banking services around you</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="refreshLocations()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        🔄 Refresh
+                    </button>
+                    <button onclick="showEmergencyServices()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-all">
+                        🚨 Emergency
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Location & Map Section -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800">📍 Your Location & Nearby Services</h2>
+                <button onclick="getCurrentLocation()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-all">
+                    📍 Detect Location
+                </button>
+            </div>
+            
+            <!-- Current Location Display -->
+            <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">📍</span>
+                    <div>
+                        <p class="font-semibold text-gray-800" id="currentLocation">Connaught Place, New Delhi</p>
+                        <p class="text-sm text-gray-600">Last updated: Just now</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Map -->
+            <div class="map-container rounded-xl h-80 p-4 mb-4 relative">
+                <div class="text-center text-gray-600 mb-4">
+                    <h3 class="font-semibold">🗺️ Interactive Map</h3>
+                    <p class="text-sm">Click on markers for details</p>
+                </div>
+                
+                <!-- User Location -->
+                <div class="user-location">📍</div>
+                
+                <!-- ATM Markers -->
+                <div class="atm-marker atm-1" onclick="showLocationDetails('atm1')" title="SBI ATM">🏧</div>
+                <div class="atm-marker atm-2" onclick="showLocationDetails('atm2')" title="HDFC ATM">🏧</div>
+                <div class="atm-marker atm-3" onclick="showLocationDetails('atm3')" title="ICICI ATM">🏧</div>
+                <div class="atm-marker atm-4" onclick="showLocationDetails('atm4')" title="Axis Bank ATM">🏧</div>
+                <div class="atm-marker atm-5" onclick="showLocationDetails('atm5')" title="PNB ATM">🏧</div>
+                
+                <!-- Bank Branch Markers -->
+                <div class="bank-marker bank-1" onclick="showLocationDetails('bank1')" title="SBI Branch">🏦</div>
+                <div class="bank-marker bank-2" onclick="showLocationDetails('bank2')" title="HDFC Branch">🏦</div>
+                <div class="bank-marker bank-3" onclick="showLocationDetails('bank3')" title="ICICI Branch">🏦</div>
+                
+                <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 text-xs">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-1">
+                            <span>🏧</span>
+                            <span>ATMs (8)</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>🏦</span>
+                            <span>Banks (5)</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span>📍</span>
+                            <span>You</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-3 bg-green-50 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600">8</div>
+                    <div class="text-sm text-gray-600">ATMs Found</div>
+                </div>
+                <div class="text-center p-3 bg-blue-50 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600">5</div>
+                    <div class="text-sm text-gray-600">Bank Branches</div>
+                </div>
+                <div class="text-center p-3 bg-purple-50 rounded-lg">
+                    <div class="text-2xl font-bold text-purple-600">0.2km</div>
+                    <div class="text-sm text-gray-600">Nearest ATM</div>
+                </div>
+                <div class="text-center p-3 bg-orange-50 rounded-lg">
+                    <div class="text-2xl font-bold text-orange-600">24/7</div>
+                    <div class="text-sm text-gray-600">Available</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filter-section rounded-xl p-4 mb-6">
+            <h3 class="font-semibold text-gray-700 mb-4">🔍 Filter Results</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+                    <select id="serviceType" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="all">All Services</option>
+                        <option value="atm">ATMs Only</option>
+                        <option value="bank">Bank Branches Only</option>
+                        <option value="both">Both ATM & Branch</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Bank</label>
+                    <select id="bankFilter" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="all">All Banks</option>
+                        <option value="sbi">State Bank of India</option>
+                        <option value="hdfc">HDFC Bank</option>
+                        <option value="icici">ICICI Bank</option>
+                        <option value="axis">Axis Bank</option>
+                        <option value="pnb">Punjab National Bank</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Distance</label>
+                    <select id="distanceFilter" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="all">Any Distance</option>
+                        <option value="500m">Within 500m</option>
+                        <option value="1km">Within 1km</option>
+                        <option value="2km">Within 2km</option>
+                        <option value="5km">Within 5km</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Services</label>
+                    <select id="servicesFilter" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                        <option value="all">All Services</option>
+                        <option value="cash">Cash Withdrawal</option>
+                        <option value="deposit">Cash Deposit</option>
+                        <option value="balance">Balance Inquiry</option>
+                        <option value="accessible">Wheelchair Accessible</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ATMs & Banks List -->
+        <div class="space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">🏧 Nearby ATMs & Banks</h2>
+            
+            <!-- ATM Location 1 -->
+            <div class="location-card bg-white rounded-xl p-6 shadow-lg">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-500 text-white p-3 rounded-lg">
+                            <span class="text-xl">🏧</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">State Bank of India ATM</h3>
+                            <p class="text-sm text-gray-600">Connaught Place Metro Station</p>
+                            <p class="text-xs text-gray-500">Block A, Connaught Place, New Delhi</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="distance-badge px-3 py-1 rounded-full text-sm font-bold mb-2">0.2 km</div>
+                        <div class="status-available px-3 py-1 rounded-full text-xs font-bold">Available</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Services Available</h4>
+                        <div class="space-y-1 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Cash Withdrawal</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Balance Inquiry</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Mini Statement</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>PIN Change</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Status & Timing</h4>
+                        <div class="space-y-2">
+                            <div class="cash-available px-3 py-2 rounded-lg text-sm">
+                                <div class="font-bold">Cash Available</div>
+                                <div class="text-xs">Last refilled: 2 hours ago</div>
+                            </div>
+                            <div class="timing-badge px-3 py-1 rounded-full text-xs font-bold">24/7 Available</div>
+                            <div class="service-badge px-3 py-1 rounded-full text-xs font-bold">No Queue</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Additional Info</h4>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <div>• Security Guard Present</div>
+                            <div>• CCTV Monitored</div>
+                            <div>• Wheelchair Accessible</div>
+                            <div>• Well Lit Area</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button onclick="getDirections('SBI ATM Connaught Place')" class="flex-1 bg-blue-500 text-white py-2 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                        🧭 Get Directions
+                    </button>
+                    <button onclick="callBranch('01123456789')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-all">
+                        📞 Call
+                    </button>
+                    <button onclick="shareLocation('SBI ATM')" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-all">
+                        📤 Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bank Branch 1 -->
+            <div class="location-card bg-white rounded-xl p-6 shadow-lg">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-green-600 text-white p-3 rounded-lg">
+                            <span class="text-xl">🏦</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">HDFC Bank Branch</h3>
+                            <p class="text-sm text-gray-600">Janpath Road</p>
+                            <p class="text-xs text-gray-500">15, Janpath Road, New Delhi - 110001</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="distance-badge px-3 py-1 rounded-full text-sm font-bold mb-2">0.8 km</div>
+                        <div class="status-available px-3 py-1 rounded-full text-xs font-bold">Open Now</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Banking Services</h4>
+                        <div class="space-y-1 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Account Opening</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Cash Deposit/Withdrawal</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Loan Services</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Foreign Exchange</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Locker Facility</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Timings & Status</h4>
+                        <div class="space-y-2">
+                            <div class="timing-badge px-3 py-2 rounded-lg text-sm">
+                                <div class="font-bold">Mon-Fri: 10:00 AM - 4:00 PM</div>
+                                <div class="text-xs">Sat: 10:00 AM - 2:00 PM</div>
+                                <div class="text-xs">Sun: Closed</div>
+                            </div>
+                            <div class="status-busy px-3 py-1 rounded-full text-xs font-bold">Moderate Queue</div>
+                            <div class="service-badge px-3 py-1 rounded-full text-xs font-bold">Token System</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Facilities</h4>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <div>• AC Waiting Area</div>
+                            <div>• Parking Available</div>
+                            <div>• Customer Service Desk</div>
+                            <div>• ATM Inside Branch</div>
+                            <div>• Wheelchair Accessible</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button onclick="getDirections('HDFC Bank Janpath')" class="flex-1 bg-green-600 text-white py-2 rounded-lg font-bold hover:bg-green-700 transition-all">
+                        🧭 Get Directions
+                    </button>
+                    <button onclick="callBranch('01123456790')" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        📞 Call Branch
+                    </button>
+                    <button onclick="bookAppointment('HDFC')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all">
+                        📅 Book Slot
+                    </button>
+                </div>
+            </div>
+
+            <!-- ATM Location 2 -->
+            <div class="location-card bg-white rounded-xl p-6 shadow-lg">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-purple-500 text-white p-3 rounded-lg">
+                            <span class="text-xl">🏧</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">ICICI Bank ATM</h3>
+                            <p class="text-sm text-gray-600">Palika Bazaar</p>
+                            <p class="text-xs text-gray-500">Underground Market, Connaught Place</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="distance-badge px-3 py-1 rounded-full text-sm font-bold mb-2">0.5 km</div>
+                        <div class="status-available px-3 py-1 rounded-full text-xs font-bold">Available</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Services Available</h4>
+                        <div class="space-y-1 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Cash Withdrawal</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Cash Deposit</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Balance Inquiry</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-red-500">❌</span>
+                                <span>Cheque Deposit (Out of Order)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Status & Timing</h4>
+                        <div class="space-y-2">
+                            <div class="cash-low px-3 py-2 rounded-lg text-sm">
+                                <div class="font-bold">Low Cash</div>
+                                <div class="text-xs">Refill expected: 4 hours</div>
+                            </div>
+                            <div class="timing-badge px-3 py-1 rounded-full text-xs font-bold">24/7 Available</div>
+                            <div class="service-badge px-3 py-1 rounded-full text-xs font-bold">Short Queue</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Additional Info</h4>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <div>• Indoor Location</div>
+                            <div>• CCTV Monitored</div>
+                            <div>• Air Conditioned</div>
+                            <div>• Multiple ATMs Available</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button onclick="getDirections('ICICI ATM Palika Bazaar')" class="flex-1 bg-purple-500 text-white py-2 rounded-lg font-bold hover:bg-purple-600 transition-all">
+                        🧭 Get Directions
+                    </button>
+                    <button onclick="callBranch('01123456791')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-all">
+                        📞 Call
+                    </button>
+                    <button onclick="reportIssue('ICICI ATM')" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-all">
+                        ⚠️ Report Issue
+                    </button>
+                </div>
+            </div>
+
+            <!-- More Locations -->
+            <div class="location-card bg-white rounded-xl p-6 shadow-lg">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-orange-500 text-white p-3 rounded-lg">
+                            <span class="text-xl">🏧</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Axis Bank ATM</h3>
+                            <p class="text-sm text-gray-600">Rajiv Chowk Metro Station</p>
+                            <p class="text-xs text-gray-500">Platform Level, Rajiv Chowk Metro</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="distance-badge px-3 py-1 rounded-full text-sm font-bold mb-2">1.2 km</div>
+                        <div class="status-available px-3 py-1 rounded-full text-xs font-bold">Available</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Services Available</h4>
+                        <div class="space-y-1 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>All Banking Services</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Multi-language Support</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span>Contactless Transactions</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Status & Timing</h4>
+                        <div class="space-y-2">
+                            <div class="cash-available px-3 py-2 rounded-lg text-sm">
+                                <div class="font-bold">Fully Stocked</div>
+                                <div class="text-xs">All denominations available</div>
+                            </div>
+                            <div class="timing-badge px-3 py-1 rounded-full text-xs font-bold">24/7 Available</div>
+                            <div class="service-badge px-3 py-1 rounded-full text-xs font-bold">No Queue</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Additional Info</h4>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <div>• Metro Station Location</div>
+                            <div>• High Security Zone</div>
+                            <div>• Easy Metro Access</div>
+                            <div>• Multiple Exit Points</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button onclick="getDirections('Axis Bank ATM Rajiv Chowk')" class="flex-1 bg-orange-500 text-white py-2 rounded-lg font-bold hover:bg-orange-600 transition-all">
+                        🧭 Get Directions
+                    </button>
+                    <button onclick="callBranch('01123456792')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-all">
+                        📞 Call
+                    </button>
+                </div>
+            </div>
+
+            <!-- Load More Button -->
+            <div class="text-center py-6">
+                <button onclick="loadMoreLocations()" class="bg-blue-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                    Load More Locations (5 remaining)
+                </button>
+            </div>
+        </div>
+
+        <!-- Emergency Banking Services -->
+        <div class="emergency-section rounded-xl p-6 mt-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">🚨 Emergency Banking Services</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-3">24/7 Helpline Numbers</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between items-center p-2 bg-white rounded">
+                            <span>SBI Customer Care</span>
+                            <button onclick="callEmergency('1800-11-2211')" class="text-blue-600 hover:text-blue-800">📞 1800-11-2211</button>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-white rounded">
+                            <span>HDFC Bank</span>
+                            <button onclick="callEmergency('1800-202-6161')" class="text-blue-600 hover:text-blue-800">📞 1800-202-6161</button>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-white rounded">
+                            <span>ICICI Bank</span>
+                            <button onclick="callEmergency('1860-120-7777')" class="text-blue-600 hover:text-blue-800">📞 1860-120-7777</button>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-white rounded">
+                            <span>Card Block Hotline</span>
+                            <button onclick="callEmergency('1800-180-1290')" class="text-blue-600 hover:text-blue-800">📞 1800-180-1290</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-3">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button onclick="blockCard()" class="w-full bg-red-500 text-white p-3 rounded-lg font-bold hover:bg-red-600 transition-all">
+                            🚫 Block Lost/Stolen Card
+                        </button>
+                        <button onclick="findNearestBranch()" class="w-full bg-blue-500 text-white p-3 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                            🏦 Find Nearest Open Branch
+                        </button>
+                        <button onclick="emergencyTransfer()" class="w-full bg-green-500 text-white p-3 rounded-lg font-bold hover:bg-green-600 transition-all">
+                            💸 Emergency Money Transfer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Details Modal -->
+    <div id="locationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-2xl" id="modalIcon">🏧</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2" id="modalTitle">ATM Details</h3>
+                <p class="text-gray-600" id="modalAddress">Loading...</p>
+            </div>
+            
+            <div id="modalDetails" class="space-y-3 mb-6">
+                <!-- Details will be populated here -->
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="closeLocationModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-bold hover:bg-gray-600 transition-all">
+                    Close
+                </button>
+                <button onclick="navigateToLocation()" class="flex-1 bg-blue-500 text-white py-3 rounded-lg font-bold hover:bg-blue-600 transition-all">
+                    Navigate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLocationData = {};
+        
+        const locationData = {
+            'atm1': {
+                name: 'SBI ATM',
+                address: 'Connaught Place Metro Station',
+                type: 'ATM',
+                distance: '0.2 km',
+                status: 'Available',
+                cash: 'Full',
+                services: ['Cash Withdrawal', 'Balance Inquiry', 'Mini Statement']
+            },
+            'atm2': {
+                name: 'HDFC ATM',
+                address: 'Janpath Road',
+                type: 'ATM',
+                distance: '0.4 km',
+                status: 'Available',
+                cash: 'Full',
+                services: ['All Services Available']
+            },
+            'atm3': {
+                name: 'ICICI ATM',
+                address: 'Palika Bazaar',
+                type: 'ATM',
+                distance: '0.5 km',
+                status: 'Available',
+                cash: 'Low',
+                services: ['Cash Withdrawal', 'Balance Inquiry']
+            },
+            'atm4': {
+                name: 'Axis Bank ATM',
+                address: 'Rajiv Chowk Metro',
+                type: 'ATM',
+                distance: '1.2 km',
+                status: 'Available',
+                cash: 'Full',
+                services: ['All Services', 'Multi-language']
+            },
+            'atm5': {
+                name: 'PNB ATM',
+                address: 'Barakhamba Road',
+                type: 'ATM',
+                distance: '1.5 km',
+                status: 'Available',
+                cash: 'Full',
+                services: ['Cash Withdrawal', 'Balance Inquiry']
+            },
+            'bank1': {
+                name: 'SBI Branch',
+                address: 'Parliament Street',
+                type: 'Bank Branch',
+                distance: '0.8 km',
+                status: 'Open (10 AM - 4 PM)',
+                services: ['All Banking Services', 'Locker Facility']
+            },
+            'bank2': {
+                name: 'HDFC Branch',
+                address: 'Janpath Road',
+                type: 'Bank Branch',
+                distance: '0.8 km',
+                status: 'Open (10 AM - 4 PM)',
+                services: ['Account Services', 'Loans', 'Foreign Exchange']
+            },
+            'bank3': {
+                name: 'ICICI Branch',
+                address: 'Kasturba Gandhi Marg',
+                type: 'Bank Branch',
+                distance: '1.0 km',
+                status: 'Open (10 AM - 4 PM)',
+                services: ['Premium Banking', 'Investment Services']
+            }
+        };
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    document.getElementById('currentLocation').textContent = "Current Location (GPS Detected)";
+                    alert('📍 Location detected! Refreshing nearby ATMs and banks...');
+                    refreshLocations();
+                }, function() {
+                    alert('Unable to get your location. Please enable GPS or enter location manually.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function refreshLocations() {
+            // Simulate refreshing locations
+            const refreshBtn = document.querySelector('button[onclick="refreshLocations()"]');
+            const originalText = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '🔄 Refreshing...';
+            refreshBtn.disabled = true;
+            
+            setTimeout(() => {
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+                alert('🔄 Locations refreshed! Found 8 ATMs and 5 bank branches nearby.');
+            }, 2000);
+        }
+
+        function showLocationDetails(locationId) {
+            const location = locationData[locationId];
+            if (!location) return;
+            
+            currentLocationData = location;
+            
+            document.getElementById('modalIcon').textContent = location.type === 'ATM' ? '🏧' : '🏦';
+            document.getElementById('modalTitle').textContent = location.name;
+            document.getElementById('modalAddress').textContent = location.address;
+            
+            const details = document.getElementById('modalDetails');
+            details.innerHTML = `
+                <div class="flex justify-between">
+                    <span class="font-medium">Type:</span>
+                    <span>${location.type}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Distance:</span>
+                    <span>${location.distance}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Status:</span>
+                    <span class="text-green-600">${location.status}</span>
+                </div>
+                ${location.cash ? `
+                <div class="flex justify-between">
+                    <span class="font-medium">Cash Status:</span>
+                    <span class="${location.cash === 'Full' ? 'text-green-600' : 'text-orange-600'}">${location.cash}</span>
+                </div>
+                ` : ''}
+                <div>
+                    <span class="font-medium">Services:</span>
+                    <div class="mt-1">
+                        ${location.services.map(service => `<div class="text-sm text-gray-600">• ${service}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('locationModal').classList.remove('hidden');
+            document.getElementById('locationModal').classList.add('flex');
+        }
+
+        function closeLocationModal() {
+            document.getElementById('locationModal').classList.add('hidden');
+            document.getElementById('locationModal').classList.remove('flex');
+        }
+
+        function navigateToLocation() {
+            if (currentLocationData.name) {
+                getDirections(currentLocationData.name);
+                closeLocationModal();
+            }
+        }
+
+        function getDirections(locationName) {
+            alert(`🧭 Opening navigation to ${locationName}...\n\nThis would typically open your default maps app with turn-by-turn directions.`);
+        }
+
+        function callBranch(number) {
+            alert(`📞 Calling ${number}...\n\nNote: This is a demo. In a real app, this would initiate a call.`);
+        }
+
+        function shareLocation(locationName) {
+            if (navigator.share) {
+                navigator.share({
+                    title: `${locationName} Location`,
+                    text: `Found this ${locationName} nearby`,
+                    url: window.location.href
+                });
+            } else {
+                alert(`📤 Sharing ${locationName} location...\n\nLocation details copied to clipboard!`);
+            }
+        }
+
+        function bookAppointment(bankName) {
+            alert(`📅 Booking appointment at ${bankName}...\n\nAvailable slots:\n• Today 2:30 PM\n• Tomorrow 11:00 AM\n• Tomorrow 3:00 PM\n\nSelect your preferred time slot.`);
+        }
+
+        function reportIssue(locationName) {
+            alert(`⚠️ Reporting issue at ${locationName}...\n\nCommon issues:\n• ATM not dispensing cash\n• Card stuck in machine\n• Display not working\n• Out of service\n\nYour report helps others!`);
+        }
+
+        function showEmergencyServices() {
+            alert('🚨 Emergency Banking Services:\n\n• Lost/Stolen Card: Call 1800-180-1290\n• Fraud Reporting: Call your bank immediately\n• Emergency Cash: Visit nearest branch with ID\n• After Hours: Use 24/7 ATMs only\n\nStay safe and secure!');
+        }
+
+        function callEmergency(number) {
+            alert(`📞 Calling emergency helpline ${number}...\n\nThis is a 24/7 service for urgent banking needs.`);
+        }
+
+        function blockCard() {
+            alert('🚫 Card Blocking Service:\n\n1. Call your bank\'s 24/7 helpline\n2. Provide your account details\n3. Report the incident\n4. Request immediate card block\n5. Apply for replacement card\n\nYour card will be blocked immediately for security.');
+        }
+
+        function findNearestBranch() {
+            alert('🏦 Nearest Open Branches:\n\n• HDFC Janpath - Open till 4 PM (0.8 km)\n• SBI Parliament St - Open till 4 PM (0.8 km)\n• ICICI Kasturba Gandhi - Open till 4 PM (1.0 km)\n\nAll branches close at 4 PM on weekdays, 2 PM on Saturdays.');
+        }
+
+        function emergencyTransfer() {
+            alert('💸 Emergency Money Transfer Options:\n\n• NEFT/RTGS (during banking hours)\n• IMPS (24/7 instant transfer)\n• UPI (if app is working)\n• Western Union/MoneyGram\n• Ask family/friends for assistance\n\nKeep your account details handy.');
+        }
+
+        function loadMoreLocations() {
+            alert('Loading more ATMs and bank branches...\n\n• Punjab National Bank ATM - 1.8 km\n• Bank of Baroda Branch - 2.1 km\n• Canara Bank ATM - 2.3 km\n• Union Bank Branch - 2.5 km\n• Yes Bank ATM - 2.7 km');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('locationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLocationModal();
+            }
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update queue status randomly
+                const statusElements = document.querySelectorAll('.service-badge');
+                const statuses = ['No Queue', 'Short Queue', 'Moderate Queue'];
+                statusElements.forEach(element => {
+                    if (Math.random() > 0.8) { // 20% chance to update
+                        element.textContent = statuses[Math.floor(Math.random() * statuses.length)];
+                    }
+                });
+            }, 30000); // Update every 30 seconds
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'980183bc31d5857b',t:'MTc1ODAzNzc3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
