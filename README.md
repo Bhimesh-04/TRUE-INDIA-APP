@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🇮🇳 TRUE INDIA
+# TRUE INDIA APPLICATION
 ### AI-Powered Tourist Safety & Guidance Platform
 
 *A location-aware AI platform designed to improve tourist safety through intelligent geofencing, emergency assistance, travel guidance, and connected response workflows.*
